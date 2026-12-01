@@ -5,7 +5,8 @@ const shape = (base, changes) => Object.assign([...base], changes);
 const impact = age => age < .025 ? .45 + .55 * Math.sin(clamp(age / .025, 0, 1) * Math.PI / 2)
   : Math.max(0, 1 - (age - .025) / .155) ** 1.5;
 export const contactLevel = attack => attack?.name === 'Dash' ? 'body' : attack?.name === 'Kick'
-  ? attack.style === 'Ninja' ? 'low' : attack.style === 'Kickboxing' || attack.style === 'Taekwondo' && !attack.signature && attack.variant !== 1 ? 'body' : 'head' : 'head';
+  ? attack.style === 'Ninja' ? 'low' : attack.style === 'Kickboxing' || attack.style === 'Taekwondo' && !attack.signature && attack.variant !== 1 ? 'body' : 'head'
+    : attack?.name === 'Punch' && attack.style === 'Ninja' ? 'body' : 'head';
 
 export function contactCues(world) {
   const cues = new Map();
@@ -15,7 +16,7 @@ export function contactCues(world) {
     const level = contactLevel({ name: e.move, style: e.style, signature: e.signature,
       variant: e.variant });
     const kind = e.type === 'hit' ? e.blocked ? 'block' : e.move === 'Uppercut' ? 'uppercut'
-      : level === 'body' ? 'body' : 'head' : e.type;
+      : level === 'body' ? 'body' : level === 'low' ? 'low' : 'head' : e.type;
     cues.set(e.fighter, { kind, level, age, beat: `${e.time}:${e.type}:${e.source}`, strong: Boolean(e.crit || e.signature) });
   }
   return cues;
@@ -23,7 +24,7 @@ export function contactCues(world) {
 
 export function hitRig(f, ready, cue) {
   const age = cue?.age ?? Math.max(0, .16 - f.stun), weight = impact(age);
-  const side = f.hitSide || -1, body = cue?.kind === 'body', upper = cue?.kind === 'uppercut';
+  const side = f.hitSide || -1, body = cue?.kind === 'body', upper = cue?.kind === 'uppercut', low = cue?.kind === 'low';
   const r = [...ready], strength = weight * (cue?.strong ? 1.12 : 1);
   r[0] += side * strength * (body ? 3 : 6);
   r[1] += strength * (body ? 10 : upper ? -2 : 5);
@@ -32,6 +33,7 @@ export function hitRig(f, ready, cue) {
   r[4] = (body ? -side * .55 : side * (upper ? 1.05 : .7)) * strength;
   r[5] += strength * (body ? .3 : -.3); r[6] -= strength * .4;
   r[7] += strength * .2; r[8] -= strength * (body ? .25 : .5);
+  if (low) { r[0] = side * 2 * strength; r[1] = ready[1] + 13 * strength; r[2] = side * .12 * strength; r[3] = -side * .25 * strength; r[4] = side * .1 * strength; }
   return { rig: r, contacts: [true, true], clip: 'hit', beat: cue?.beat, reaction: cue?.kind || 'head' };
 }
 

@@ -24,14 +24,26 @@ const clip = (style, load, strike, follow, recover) => [[0, READY_RIGS[style]], 
   [.31, pose(style, load)], [.4, pose(style, strike)], [.46, pose(style, follow)],
   [.65, pose(style, recover)], [1, READY_RIGS[style]]];
 export const CINEMATIC_CLIPS = {
-  sweep: clip('Ninja', { y: -29, waist: -.2, chest: -.5, thigh: 1.9, knee: -1.6, main: -.6, elbow: 1.4 },
-    { x: 6, y: -26, waist: .4, chest: .85, neck: .25, thigh: 1.25, knee: .15, main: 1.25, elbow: .8 },
-    { x: 6, y: -27, waist: .45, chest: .9, thigh: 1.15, knee: .15 },
-    { y: -29, chest: .25, thigh: 1.8, knee: -1.4 }),
-  ninjaPalm: clip('Ninja', { y: -29, waist: -.2, chest: -.4, main: -.5, elbow: 1.4 },
-    { x: 8, y: -30, waist: .4, chest: .85, neck: .25, main: 1.5, elbow: .05 },
-    { x: 8, y: -29, waist: .45, chest: .9, main: 1.6, elbow: .15 },
-    { y: -29, chest: .2, main: 1.2, elbow: 1.0 }),
+  sweep: clip('Ninja', { x: -5, y: -25, waist: -.25, chest: -.45, thigh: 2.1, knee: -1.9, main: -.8, elbow: 1.2 },
+    { x: 10, y: -23, waist: .48, chest: .95, neck: -.1, thigh: 1.14, knee: .04, main: 1.1, elbow: 1.25, off: -1.1, offElbow: .4 },
+    { x: 12, y: -24, waist: .55, chest: 1.05, thigh: 1.03, knee: .08, main: .95, elbow: 1.3 },
+    { x: 2, y: -26, chest: .35, thigh: 2.15, knee: -1.85, main: 1.1, elbow: 1.2 }),
+  ninjaPalm: clip('Ninja', { x: -5, y: -28, waist: -.1, chest: -.25, main: -.6, elbow: 1.4, off: 1.0, offElbow: 1.0 },
+    { x: 11, y: -30, waist: .4, chest: .9, neck: .1, main: 1.45, elbow: .04, off: .9, offElbow: 1.2 },
+    { x: 12, y: -29, waist: .5, chest: 1.0, main: 1.58, elbow: .12 },
+    { x: 2, y: -29, chest: .3, main: 1.1, elbow: 1.2 }),
+  ninjaBackPalm: clip('Ninja', { x: -5, y: -27, waist: -.2, chest: -.4, off: -.9, offElbow: 1.2, main: 1.2, elbow: 1.1 },
+    { x: 11, y: -30, waist: .45, chest: .95, neck: .1, off: 1.5, offElbow: .06, main: 1.0, elbow: 1.2 },
+    { x: 13, y: -28, chest: 1.05, off: 1.62, offElbow: .12 },
+    { y: -29, chest: .35, off: -.7, offElbow: .8 }),
+  risingPalm: clip('Ninja', { x: -4, y: -23, waist: -.2, chest: -.4, main: -.4, elbow: 1.5 },
+    { x: 10, y: -36, waist: .35, chest: .6, neck: .05, main: 2.05, elbow: .14 },
+    { x: 11, y: -35, waist: .4, chest: .7, main: 2.2, elbow: .25 },
+    { y: -28, chest: .35, main: 1.2, elbow: 1.1 }),
+  silentRush: clip('Ninja', { x: -4, y: -25, waist: .25, chest: .5, main: -.8, elbow: .7, off: -.9, offElbow: .6 },
+    { x: 10, y: -26, waist: .6, chest: 1.05, neck: .1, main: 1.4, elbow: .1, off: -.9, offElbow: .6 },
+    { x: 12, y: -25, waist: .65, chest: 1.1, main: 1.45, elbow: .12 },
+    { x: 3, y: -28, waist: .35, chest: .65, main: 1.0, elbow: 1.0 }),
   bodyKick: clip('Kickboxing', { y: -42, waist: .15, chest: .3, thigh: 2.4, knee: -1.9 },
     { x: 8, y: -45, waist: .18, chest: .32, neck: .15, thigh: 1.35, knee: .1, off: -.5, offElbow: 1.7 },
     { x: 8, y: -44, waist: .25, chest: .45, thigh: 1.25, knee: .15 },
@@ -158,9 +170,15 @@ export function cinematicSample(f, cue = f.visualCue) {
     if (!contact || !['Punch', 'Kick', 'Uppercut', 'Dash'].includes(a.name)) return null;
     if (a.name === 'Dash') {
       const running = runRig(f.style, f.stridePhase || a.elapsed * 22, false);
+      if (f.style === 'Ninja') {
+        const progress = a.elapsed <= contact ? a.elapsed / contact * .4 : .4 + (a.elapsed - contact) / Math.max(.001, a.duration - contact) * .6;
+        const rush = sampleRig(CINEMATIC_CLIPS.silentRush, progress);
+        if (a.elapsed >= contact && a.elapsed < .36) rush.splice(9, 4, ...running.rig.slice(9));
+        return { rig: rush, contacts: running.contacts, clip: 'rush', contact };
+      }
       running.rig[2] = .35; running.rig[3] = .7; running.clip = 'rush'; return running;
     }
-    const name = a.name === 'Uppercut' ? 'uppercut' : f.style === 'Ninja' ? a.name === 'Kick' ? 'sweep' : 'ninjaPalm'
+    const name = a.name === 'Uppercut' ? f.style === 'Ninja' ? 'risingPalm' : 'uppercut' : f.style === 'Ninja' ? a.name === 'Kick' ? 'sweep' : a.variant === 1 ? 'ninjaBackPalm' : 'ninjaPalm'
       : f.style === 'Judo' ? a.name === 'Kick' ? 'sweep' : 'judoPush'
       : f.style === 'Kickboxing' ? a.name === 'Kick' ? a.signature || a.variant === 1 ? 'heelKick' : 'bodyKick' : a.variant === 1 ? 'cross' : 'jab'
       : f.style === 'Boxing' ? a.signature ? 'hook' : a.variant === 1 ? 'cross' : 'jab'

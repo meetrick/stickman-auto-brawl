@@ -55,3 +55,15 @@ animation data or named character moves are imported.
 Release through a PR with the shared module/style versions refreshed.
 Browser playback and physical-device performance still need interactive review;
 validated Canvas commands and a native pose preview do not substitute for it.
+
+## Remaining-discipline refinement
+
+1. [x] Ninja: low alternating palms, rising palm, rotating sweep and a low
+   driving rush; low-contact victim knee compression.
+2. [ ] Judo: two-hand entry, pull/hip loading and paired held-body motion,
+   with clear miss/interruption/release behavior.
+3. [ ] Kickboxing: its own guarded punches, hip-driven body kick and heel
+   follow-through rather than reusing Boxing's punch clips.
+4. [ ] Add selectable effects-free studies/live bouts for these disciplines;
+   validate complete cycles, actual grab pairing, team/KO isolation and the
+   mobile-size 24-fighter Canvas path. Release via signed commits and a PR.
