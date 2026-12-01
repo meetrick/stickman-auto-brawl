@@ -5,6 +5,10 @@ import { WEAPONS } from './weapons.js?v=20261202-contextual-ko';
 import { t, eventText } from './i18n.js?v=20261202-contextual-ko';
 import { MotionDirector } from './motion-director.js?v=20261202-contextual-ko';
 const INK = '#292b27';
+const restColor = color => {
+  const n = Number.parseInt(color.slice(1), 16), paper = [245, 243, 233];
+  return '#' + [16, 8, 0].map((shift, i) => Math.round(((n >>> shift) & 255) * .64 + paper[i] * .36).toString(16).padStart(2, '0')).join('');
+};
 export class Renderer {
   constructor(canvas) {
     this.canvas = canvas; this.ctx = canvas.getContext('2d');
@@ -181,12 +185,14 @@ export class Renderer {
     this.line(points, f.color, (a.name === 'Kick' ? 8 : 6) + (a.signature ? 3 : 0)); c.restore();
   }
   skeleton(p, f, ink) {
+    const resting = f.settled && p.corpse, color = resting ? restColor(f.color) : f.color;
+    if (resting) ink = '#75796d';
     this.line([p.shoulder, p.off.joint, p.off.tip], ink, 4);
     this.line([p.hip, p.back.joint, p.back.tip], ink, 4.5);
     this.line([p.hip, p.front.joint, p.front.tip], ink, 5);
     const spine = p.waist ? [p.hip, p.waist, p.shoulder] : [p.hip, p.shoulder];
     this.line(spine, ink, 9);
-    this.line(spine, f.color, 5.5);
+    this.line(spine, color, 5.5);
     this.line([p.shoulder, p.head], ink, 4);
     const c = this.ctx, [hx, hy] = p.head;
     c.fillStyle = '#f4efdd'; c.strokeStyle = ink; c.lineWidth = 3;
@@ -206,14 +212,14 @@ export class Renderer {
       }
     }
     if (f.style === 'Boxing' || f.style === 'Kickboxing') {
-      c.fillStyle = f.style === 'Boxing' ? f.color : '#e6dfc9'; c.strokeStyle = ink; c.lineWidth = 1.5;
+      c.fillStyle = f.style === 'Boxing' ? color : '#e6dfc9'; c.strokeStyle = ink; c.lineWidth = 1.5;
       for (const hand of [p.main.tip, p.off.tip]) {
         c.beginPath(); c.arc(...hand, f.style === 'Boxing' ? 5.5 : 4, 0, Math.PI * 2); c.fill(); c.stroke();
       }
     }
-    this.line([[hx - 10, hy - 4], [hx + 10, hy - 4]], f.color, 3.8);
+    this.line([[hx - 10, hy - 4], [hx + 10, hy - 4]], color, 3.8);
     const drag = clamp(Math.abs(f.vx) * .04, 0, 16), flutter = f.alive ? Math.sin(f.age * 15 + f.id) * 4 : 0;
-    c.strokeStyle = f.color; c.lineWidth = 2.5;
+    c.strokeStyle = color; c.lineWidth = 2.5;
     c.beginPath(); c.moveTo(hx - 9, hy - 4); c.quadraticCurveTo(hx - 20 - drag, hy - 9 + flutter, hx - 29 - drag, hy - 2 + flutter); c.stroke();
     c.beginPath(); c.moveTo(hx - 9, hy - 3); c.quadraticCurveTo(hx - 17 - drag, hy + flutter, hx - 24 - drag, hy + 8 + flutter); c.stroke();
     if (f.alive && Math.cos(p.yaw || 0) >= 0) this.line([[hx + 4, hy - 1], [hx + 8, hy - 2]], ink, 2);
@@ -250,7 +256,7 @@ export class Renderer {
         c.lineCap = 'round'; c.lineJoin = 'round'; this.skeleton(pose, f, INK); c.restore();
       }
     }
-    c.save(); if (resting) c.globalAlpha *= .64; c.translate(f.x, sy); c.scale(scale * f.facing, scale); c.lineCap = 'round'; c.lineJoin = 'round';
+    c.save(); c.translate(f.x, sy); c.scale(scale * f.facing, scale); c.lineCap = 'round'; c.lineJoin = 'round';
     if (f.alive && f.attack?.signature && f.attack.elapsed < f.getMove(f.attack.name).windup) {
       c.save(); c.globalAlpha = .22; c.strokeStyle = f.color; c.lineWidth = 2;
       c.beginPath(); c.ellipse(0, 0, 22 + f.attack.elapsed * 30, 7, 0, 0, Math.PI * 2); c.stroke(); c.restore();

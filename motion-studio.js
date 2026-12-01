@@ -63,7 +63,7 @@ function draw() {
   for (const [index, f] of ordered) {
     const p = director.poseFor(f, mode === 'study' ? time : world.time, mode === 'study' ? actors[index] : f);
     const x = rect.width / 2 + (f.x - center) * scale;
-    ctx.save(); if (f.settled && p.corpse) ctx.globalAlpha *= .64; ctx.translate(x, floor + (f.y - centerY - f.z) * scale); ctx.scale(scale * fighterScale(f) * f.facing, scale * fighterScale(f));
+    ctx.save(); ctx.translate(x, floor + (f.y - centerY - f.z) * scale); ctx.scale(scale * fighterScale(f) * f.facing, scale * fighterScale(f));
     if (!f.alive && f.z === 0 && !p.corpse) ctx.translate(0, 37);
     ctx.translate(...p.hip); ctx.rotate(p.rotation); ctx.translate(-p.hip[0], -p.hip[1]);
     ctx.lineCap = 'round'; ctx.lineJoin = 'round'; renderer.skeleton(p, f, '#292b27'); ctx.restore();
