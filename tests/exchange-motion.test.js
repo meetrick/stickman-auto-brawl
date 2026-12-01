@@ -146,7 +146,8 @@ test('the study pairs a successful counter and three connected-looking grounded 
 });
 test('recorded kick height remains stable when the attacker changes variant after the hit', () => {
   const w = new Match(12, 2, { styles: ['Taekwondo', 'Boxing'] }), [a, f] = w.fighters;
-  a.cooldown = 0; a.attackVariants.Kick = 1; a.startAttack('Kick', f); w.rng = () => .5; a.hit(f, w, 'Kick');
+  Object.assign(a, { x: 500, y: 400, cooldown: 0 }); Object.assign(f, { x: 550, y: 400 });
+  a.attackVariants.Kick = 1; a.startAttack('Kick', f); w.rng = () => .5; assert.ok(a.hit(f, w, 'Kick'));
   assert.equal(contactCues(w).get(f.id).level, 'head');
   a.attack = null; w.time = .1; assert.equal(contactCues(w).get(f.id).level, 'head');
 });

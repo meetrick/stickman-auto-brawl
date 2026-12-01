@@ -9,7 +9,7 @@ Damage, crit odds, team protection, allied body collisions and ranking rules sta
 1. [x] Share one committed floor corridor between attack contacts, threat
    reads and contact posing. Cap unarmed heading depth, reject off-line contacts
    before RNG, and freeze successful contact positions for follow-through.
-2. [ ] Use short, continuous positioning steps in duels and crowds. Preserve
+2. [x] Use short, continuous positioning steps in duels and crowds. Preserve
    withdrawal/temperament priorities, real counter/combo windows and protected
    combat states. Use reachable side sectors rather than a full ring of slots.
 3. [ ] Provide a real diagonal live-bout preset and shallow upper-body depth

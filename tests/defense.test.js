@@ -20,7 +20,7 @@ test('front guard reduces damage and push, stays grounded, and consumes the cont
 test('rear attacks and grabs bypass guard; critical and dash hits break it',()=>{
  for(const kind of ['rear','Grab','crit','Dash']){
   const {w,a,b}=pair();b.startDefense('guard',a,w);b.defense.elapsed=.08;
-  if(kind==='rear')a.x=580;
+  if(kind==='rear'){a.x=580;a.attack=null;a.cooldown=0;assert.ok(a.startAttack('Punch',b));}
   if(kind==='crit')a.attack.crit=true;
   a.hit(b,w,kind==='Grab'?'Grab':kind==='Dash'?'Dash':'Punch');
   assert.equal(b.defense,null);assert.equal(w.stats.blocks||0,0);

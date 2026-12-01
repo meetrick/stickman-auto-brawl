@@ -1,4 +1,5 @@
 export const MESSAGES = {
+  intent_align: ['Positioning', '위치 잡기'],
   teamHint: ['Same name = same team. English letter case is ignored. Flying bodies can still hurt allies.', '같은 이름이면 같은 팀입니다. 영문 대소문자는 구분하지 않습니다. 날아오는 몸에 부딪히면 아군도 다칩니다.'],
   teamPreview: ['{count} teams · {names}', '{count}팀 · {names}'],
   soloPreview: ['Free-for-all · every name is different.', '개인전 · 모든 이름이 다릅니다.'],
