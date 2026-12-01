@@ -1,14 +1,15 @@
-import { contactCues, contactLevel, alignContact } from './exchange-motion.js?v=20261201-discipline-motion';
-import { cinematicSample, rigPose, contactLeg } from './cinematic-rig.js?v=20261201-discipline-motion';
-import { computePose, projectPose, attackTurn } from './pose.js?v=20261201-discipline-motion';
-import { judoTurn, judoHeldPose, alignJudoGrip } from './grappling-motion.js?v=20261201-discipline-motion';
+import { contactCues, contactLevel, alignContact } from './exchange-motion.js?v=20261202-attack-lines';
+import { cinematicSample, rigPose, contactLeg } from './cinematic-rig.js?v=20261202-attack-lines';
+import { computePose, projectPose, attackTurn } from './pose.js?v=20261202-attack-lines';
+import { judoTurn, judoHeldPose, alignJudoGrip } from './grappling-motion.js?v=20261202-attack-lines';
 
 export const fighterScale = f => .83 + (f.y - 245) / 335 * .23;
 const projectRig = (f, rig, contacts) => {
   const turn = attackTurn(f);
   // The new rig already authors shoulder loading and extension. Applying the
   // old torso squash as well would shorten a fully extended jab a second time.
-  return projectPose({ ...rigPose(rig, contacts), yaw: f.style === 'Judo' && f.attack?.name === 'Grab' ? judoTurn(f) : turn.yaw, torsoYaw: 0 });
+  const depth = f.attack?.line && f.attack.name !== 'Grab' && !turn.yaw ? Math.atan2(f.attack.line.dy, Math.abs(f.attack.line.dx)) * .45 : 0;
+  return projectPose({ ...rigPose(rig, contacts), yaw: f.style === 'Judo' && f.attack?.name === 'Grab' ? judoTurn(f) : turn.yaw, torsoYaw: depth });
 };
 export function visualPose(f) {
   const sample = cinematicSample(f);

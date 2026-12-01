@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Match } from '../app.js?v=20261201-discipline-motion';
-import { cinematicSample, rigPose } from '../cinematic-rig.js?v=20261201-discipline-motion';
+import { Match } from '../app.js?v=20261202-attack-lines';
+import { cinematicSample, rigPose } from '../cinematic-rig.js?v=20261202-attack-lines';
 const distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 function attack(style, name, variant = 0) {
   const [f, target] = new Match(12, 2, { styles: [style, style] }).fighters;
@@ -32,8 +32,8 @@ test('taekwondo kicks rechamber after extension while retaining a grounded suppo
 });
 
 // Real contacts, not staged poses, choose the live victim's response.
-import { contactCues } from '../exchange-motion.js?v=20261201-discipline-motion';
-import { MotionDirector } from '../motion-director.js?v=20261201-discipline-motion';
+import { contactCues } from '../exchange-motion.js?v=20261202-attack-lines';
+import { MotionDirector } from '../motion-director.js?v=20261202-attack-lines';
 function contact(style, name, guard = false) {
   const w = new Match(12, 2, { styles: [style, 'Boxing'] }), [a, f] = w.fighters;
   Object.assign(a, { x: 500, y: 400 }); Object.assign(f, { x: 550, y: 400, facing: -1 });
@@ -98,9 +98,9 @@ test('observing and rendering real team exchanges cannot change attacks, RNG, KO
   assert.deepEqual(a.teamStandings, b.teamStandings); assert.deepEqual(a.eliminations, b.eliminations); assert.equal(a.rng(), b.rng());
 });
 
-import { alignContact } from '../exchange-motion.js?v=20261201-discipline-motion';
-import { visualPose, fighterScale } from '../motion-director.js?v=20261201-discipline-motion';
-import { sampleStudyActor } from '../motion-study.js?v=20261201-discipline-motion';
+import { alignContact } from '../exchange-motion.js?v=20261202-attack-lines';
+import { visualPose, fighterScale } from '../motion-director.js?v=20261202-attack-lines';
+import { sampleStudyActor } from '../motion-study.js?v=20261202-attack-lines';
 test('near punches meet the opponent instead of passing through their head, without moving support feet', () => {
   const w = new Match(12, 2, { styles: ['Boxing', 'Taekwondo'] }), [f, target] = w.fighters;
   Object.assign(f, { x: 500, y: 400, cooldown: 0 }); Object.assign(target, { x: 555, y: 400, facing: -1 });

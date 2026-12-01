@@ -1,5 +1,5 @@
-import { clamp } from './random.js?v=20261201-discipline-motion';
-import { sameTeam } from './teams.js?v=20261201-discipline-motion';
+import { clamp } from './random.js?v=20261202-attack-lines';
+import { sameTeam } from './teams.js?v=20261202-attack-lines';
 
 export const PERSONALITIES = ['Aggressive', 'Cowardly', 'Brawler', 'Trickster', 'Opportunist', 'Counterfighter'];
 export const normalizePersonality = value => PERSONALITIES.includes(value) ? value : 'Random';

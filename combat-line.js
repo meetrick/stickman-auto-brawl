@@ -24,7 +24,7 @@ export function floorProjection(f, point, line = f.attack?.line) {
   const along = x * line.dx + y * line.dy, lateral = -x * line.dy + y * line.dx;
   return { along, lateral, x: f.x + along * line.dx, y: f.y + along * line.dy };
 }
-export function strikeContains(f, target, move = f.getMove(f.attack.name), padding = 0) {
+export function strikeContains(f, target, move = f.attack ? f.getMove(f.attack.name) : null, padding = 0) {
   const a = f.attack, line = a?.line;
   if (!a) return false;
   if (Math.abs(target.z - f.z) >= 85) return false;

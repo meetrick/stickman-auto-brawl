@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Match } from '../app.js?v=20261201-discipline-motion';
-import { MotionDirector } from '../motion-director.js?v=20261201-discipline-motion';
-import { STUDY_PAIRS, normalizeStudyPair, sampleDisciplineStudy } from '../discipline-studies.js?v=20261201-discipline-motion';
+import { Match } from '../app.js?v=20261202-attack-lines';
+import { MotionDirector } from '../motion-director.js?v=20261202-attack-lines';
+import { STUDY_PAIRS, normalizeStudyPair, sampleDisciplineStudy } from '../discipline-studies.js?v=20261202-attack-lines';
 
 test('study selection validates URL values and exposes a separate focused pair for each refinement',()=>{
   for(const value of [null,'nope','__proto__','constructor'])assert.equal(normalizeStudyPair(value),'classic');

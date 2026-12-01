@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Match } from '../app.js?v=20261201-discipline-motion';
-import { readyOnLine } from '../combat-line.js?v=20261201-discipline-motion';
-import { STYLE_NAMES } from '../styles.js?v=20261201-discipline-motion';
-import { MotionDirector } from '../motion-director.js?v=20261201-discipline-motion';
+import { Match } from '../app.js?v=20261202-attack-lines';
+import { readyOnLine } from '../combat-line.js?v=20261202-attack-lines';
+import { STYLE_NAMES } from '../styles.js?v=20261202-attack-lines';
+import { MotionDirector } from '../motion-director.js?v=20261202-attack-lines';
 function duel(style, offset) {
   const w=new Match(12,2,{styles:[style,style],personalities:['Aggressive','Aggressive']}),[f,t]=w.fighters;
   Object.assign(f,{x:500,y:360,cooldown:0});Object.assign(t,{x:500+offset[0],y:360+offset[1],cooldown:0});return w;

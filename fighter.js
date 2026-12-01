@@ -1,12 +1,12 @@
-import { approachGoal } from './navigation.js?v=20261201-discipline-motion';
-import { captureLine, strikeContains, readyOnLine, approachSide } from './combat-line.js?v=20261201-discipline-motion';
-import { clamp, range } from './random.js?v=20261201-discipline-motion';
-import { WEAPONS } from './weapons.js?v=20261201-discipline-motion';
-import { STYLE_NAMES, styleProfile } from './styles.js?v=20261201-discipline-motion';
-import { beginDefense, updateDefense, reactToThreat, defenseContact } from './defense.js?v=20261201-discipline-motion';
-import { PERSONALITIES, chooseOpponent, retreatGoal, planBehavior } from './brain.js?v=20261201-discipline-motion';
-export { PERSONALITIES } from './brain.js?v=20261201-discipline-motion';
-import { areEnemies } from './teams.js?v=20261201-discipline-motion';
+import { approachGoal } from './navigation.js?v=20261202-attack-lines';
+import { captureLine, strikeContains, readyOnLine, approachSide } from './combat-line.js?v=20261202-attack-lines';
+import { clamp, range } from './random.js?v=20261202-attack-lines';
+import { WEAPONS } from './weapons.js?v=20261202-attack-lines';
+import { STYLE_NAMES, styleProfile } from './styles.js?v=20261202-attack-lines';
+import { beginDefense, updateDefense, reactToThreat, defenseContact } from './defense.js?v=20261202-attack-lines';
+import { PERSONALITIES, chooseOpponent, retreatGoal, planBehavior } from './brain.js?v=20261202-attack-lines';
+export { PERSONALITIES } from './brain.js?v=20261202-attack-lines';
+import { areEnemies } from './teams.js?v=20261202-attack-lines';
 
 export const MOVES = Object.freeze({
   Punch: { damage: 6, knockback: 65, lift: 0, reach: 65, engage: 70, windup: .10, activeEnd: .17, duration: .28 },

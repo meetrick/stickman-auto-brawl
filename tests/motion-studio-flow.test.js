@@ -14,16 +14,18 @@ test('studio controls switch every matchup, localized bookmarks and live/study m
     getBoundingClientRect(){return {width:320,height:340};}
     getContext(){return ctx;}
   }
-  for(const id of ['language','title','description','study','live','restart','pause','speed','effects','effects-label','boxer-label','kicker-label','mode-note','phase','clock','timeline','pair-label','study-pair'])nodes.set('#'+id,new Element(id));
+  for(const id of ['language','title','description','study','live','restart','pause','speed','effects','effects-label','boxer-label','kicker-label','mode-note','phase','clock','timeline','pair-label','study-pair','layout-label','bout-layout'])nodes.set('#'+id,new Element(id));
+  for(const value of ['level','diagonal']){const option=new Element();option.value=value;nodes.get('#bout-layout').append(option);}
   nodes.set('canvas',new Element());nodes.set('.bookmarks',new Element());
   globalThis.document={createElement:()=>new Element(),querySelector:s=>nodes.get(s)||null,documentElement:{lang:'en'},hidden:false,addEventListener(){}};
-  globalThis.location={search:'?pair=ninja'};globalThis.localStorage={getItem:()=>null};globalThis.devicePixelRatio=2;
+  globalThis.location={search:'?pair=ninja&layout=diagonal&mode=live'};globalThis.localStorage={getItem:()=>null};globalThis.devicePixelRatio=2;
   globalThis.matchMedia=()=>({matches:true});globalThis.ResizeObserver=class{constructor(cb){this.cb=cb;}observe(){this.cb();}};
   globalThis.requestAnimationFrame=callback=>{nextFrame=callback;};
   try{
     await import('../motion-studio.js?studio-flow');
     const $=id=>nodes.get('#'+id);
     assert.equal($('study-pair').value,'ninja');assert.equal($('study-pair').options.length,4);
+    assert.equal($('bout-layout').value,'diagonal');assert.equal($('bout-layout').disabled,false);assert.equal($('live').attributes['aria-pressed'],'true');
     assert.equal($('boxer-label').textContent,'NINJA');assert.ok(nodes.has('#mark-sweep'));
     $('language').onclick();assert.equal($('boxer-label').textContent,'닌자');assert.equal($('mark-sweep').textContent,'회전 쓸어차기');
     for(const [pair,label,mark]of[['judo','유도','throw'],['kickboxing','킥복싱','heel'],['classic','복싱','combo']]){
@@ -31,8 +33,10 @@ test('studio controls switch every matchup, localized bookmarks and live/study m
       assert.equal($('boxer-label').textContent,label);assert.ok(nodes.has('#mark-'+mark));
       $('live').onclick();assert.equal($('timeline').disabled,true);
       assert.ok($('mode-note').textContent.includes('실제 전투'));
+      $('bout-layout').value='level';$('bout-layout').onchange({target:$('bout-layout')});assert.equal($('timeline').value,0);
       $('pause').onclick();for(let frame=0;frame<90;frame++)nextFrame(frame*16.667);
       $('mark-'+mark).onclick();assert.equal($('timeline').disabled,false);
+      assert.equal($('bout-layout').disabled,true);
       assert.equal($('study').attributes['aria-pressed'],'true');assert.ok($('mode-note').textContent.includes('점수와 피해 판정은 없습니다'));
       $('restart').onclick();assert.equal($('timeline').value,0);
     }

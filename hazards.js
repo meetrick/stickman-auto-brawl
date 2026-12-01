@@ -1,4 +1,4 @@
-import { clamp, range } from './random.js?v=20261201-discipline-motion';
+import { clamp, range } from './random.js?v=20261202-attack-lines';
 
 // Segment/circle intersection clipped to the part of a step near the floor.
 // Walking, fast dashes, and landings trigger items; flying over them does not.

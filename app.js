@@ -1,13 +1,13 @@
-import { Fighter } from './fighter.js?v=20261201-discipline-motion';
-import { seededRandom } from './random.js?v=20261201-discipline-motion';
-import { resolveDominoes } from './collisions.js?v=20261201-discipline-motion';
-import { HazardManager } from './hazards.js?v=20261201-discipline-motion';
-import { Arena } from './arena.js?v=20261201-discipline-motion';
-import { normalizeCount, normalizeName } from './settings.js?v=20261201-discipline-motion';
-import { normalizeStyle } from './styles.js?v=20261201-discipline-motion';
-import { CrowdNavigation } from './navigation.js?v=20261201-discipline-motion';
-import { normalizePersonality } from './brain.js?v=20261201-discipline-motion';
-import { buildTeams } from './teams.js?v=20261201-discipline-motion';
+import { Fighter } from './fighter.js?v=20261202-attack-lines';
+import { seededRandom } from './random.js?v=20261202-attack-lines';
+import { resolveDominoes } from './collisions.js?v=20261202-attack-lines';
+import { HazardManager } from './hazards.js?v=20261202-attack-lines';
+import { Arena } from './arena.js?v=20261202-attack-lines';
+import { normalizeCount, normalizeName } from './settings.js?v=20261202-attack-lines';
+import { normalizeStyle } from './styles.js?v=20261202-attack-lines';
+import { CrowdNavigation } from './navigation.js?v=20261202-attack-lines';
+import { normalizePersonality } from './brain.js?v=20261202-attack-lines';
+import { buildTeams } from './teams.js?v=20261202-attack-lines';
 
 export const STEP = 1 / 120;
 export class Match {

@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Match } from '../app.js?v=20261201-discipline-motion';
-import { firstOutNames, lastPlaceTeamNames, rankLabel, standingsMarkup, eliminationMarkup, teamStandingsMarkup } from '../results.js?v=20261201-discipline-motion';
-import { setLanguage, eventText } from '../i18n.js?v=20261201-discipline-motion';
+import { Match } from '../app.js?v=20261202-attack-lines';
+import { firstOutNames, lastPlaceTeamNames, rankLabel, standingsMarkup, eliminationMarkup, teamStandingsMarkup } from '../results.js?v=20261202-attack-lines';
+import { setLanguage, eventText } from '../i18n.js?v=20261202-attack-lines';
 
 test('standings and timeline escape names and retain participant numbers for identical names', () => {
   const w = new Match(2, 4, { names: ['<img src=x>', 'Alice', 'Alice', '끝'] });

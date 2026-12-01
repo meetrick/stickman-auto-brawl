@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Match, STEP } from '../app.js?v=20261201-discipline-motion';
+import { Match, STEP } from '../app.js?v=20261202-attack-lines';
 
 function quiet(count = 4) {
   const w = new Match(12, count);
