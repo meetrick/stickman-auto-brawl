@@ -67,3 +67,33 @@ test('a KO immediately drops grappling presentation state and remains inert',()=
   const p=d.poseFor(target,w.time+.01);assert.deepEqual(d.poseFor(target,w.time+10),p);assert.equal(target.z,0);
   assert.equal(visualPose(target).clip,undefined);
 });
+
+test('Kickboxing punches use their own squared guarded clips and recover to their own stance',()=>{
+  for(const variant of [0,1]){
+    const {f}=attack('Kickboxing','Punch',variant);const s=at(f);
+    assert.equal(s.clip,variant?'kickCross':'kickJab');assert.ok(s.rig[3]>.6);
+    assert.ok(dist(s.p.shoulder,(variant?s.p.off:s.p.main).tip)>45);
+    const start=at(f,0).rig;f.attack.elapsed=f.attack.duration;
+    assert.deepEqual(cinematicSample(f).rig,start);
+  }
+  assert.equal(at(attack('Kickboxing','Uppercut').f).clip,'kickUpper');
+});
+test('Kickboxing body kicks drive forward while Taekwondo leans away, and both rechamber',()=>{
+  const {f}=attack('Kickboxing','Kick'),body=at(f),tae=at(attack('Taekwondo','Kick').f);
+  assert.ok(body.rig[3]>.3&&tae.rig[3]<-.5);assert.ok(body.p.front.tip[1]>tae.p.front.tip[1]+8);
+  assert.ok(Math.abs(body.rig[10])<.1);f.attack.elapsed=f.attack.contactAt+(f.attack.duration-f.attack.contactAt)*.42;
+  assert.ok(Math.abs(cinematicSample(f).rig[10])>1.8);assert.equal(f.z,0);
+});
+test('all three refined disciplines keep valid full-cycle bones and planted supports across legal moves',()=>{
+  for(const style of ['Ninja','Judo','Kickboxing'])for(const name of ['Punch','Kick','Uppercut','Grab','Dash'])for(const variant of [0,1]){
+    const {f}=attack(style,name,variant);
+    for(let i=0;i<=90;i++){
+      f.attack.elapsed=f.attack.duration*i/90;const s=cinematicSample(f),p=rigPose(s.rig,s.contacts);
+      for(const arm of [p.main,p.off]){assert.ok(Math.abs(dist(p.shoulder,arm.joint)-23)<1e-6);assert.ok(Math.abs(dist(arm.joint,arm.tip)-23)<1e-6);}
+      for(const [j,leg]of[p.front,p.back].entries()){
+        assert.ok(Math.abs(dist(p.hip,leg.joint)-29)<1e-6);assert.ok(Math.abs(dist(leg.joint,leg.tip)-29)<1e-6);
+        if(s.contacts[j])assert.ok(Math.abs(leg.tip[1])<1e-6);
+      }
+    }
+  }
+});

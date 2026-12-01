@@ -44,14 +44,26 @@ export const CINEMATIC_CLIPS = {
     { x: 10, y: -26, waist: .6, chest: 1.05, neck: .1, main: 1.4, elbow: .1, off: -.9, offElbow: .6 },
     { x: 12, y: -25, waist: .65, chest: 1.1, main: 1.45, elbow: .12 },
     { x: 3, y: -28, waist: .35, chest: .65, main: 1.0, elbow: 1.0 }),
-  bodyKick: clip('Kickboxing', { y: -42, waist: .15, chest: .3, thigh: 2.4, knee: -1.9 },
-    { x: 8, y: -45, waist: .18, chest: .32, neck: .15, thigh: 1.35, knee: .1, off: -.5, offElbow: 1.7 },
-    { x: 8, y: -44, waist: .25, chest: .45, thigh: 1.25, knee: .15 },
-    { y: -42, thigh: 2.3, knee: -1.9 }),
-  heelKick: clip('Kickboxing', { y: -40, waist: -.2, chest: -.35, thigh: 2.6, knee: -1.9, main: -.4, elbow: 1.5 },
-    { x: 7, y: -46, waist: -.18, chest: -.4, neck: -.2, thigh: 1.72, knee: .03, main: .9, elbow: 2.0 },
-    { x: 8, y: -44, waist: .22, chest: .45, thigh: 1.3, knee: .15 },
-    { y: -41, thigh: 2.2, knee: -1.8 }),
+  kickJab: clip('Kickboxing', { x: -3, y: -42, waist: -.12, chest: -.25, main: 1.0, elbow: 2.1, off: 1.1, offElbow: 2.1 },
+    { x: 9, y: -44, waist: .32, chest: .65, neck: .15, main: 1.54, elbow: .04, off: 1.1, offElbow: 2.1 },
+    { x: 11, y: -43, waist: .38, chest: .75, main: 1.62, elbow: .1 },
+    { x: 3, y: -42, waist: .15, chest: .3, main: 1.2, elbow: 1.95 }),
+  kickCross: clip('Kickboxing', { x: -4, y: -41, waist: -.25, chest: -.45, off: .65, offElbow: 2.0 },
+    { x: 12, y: -43, waist: .4, chest: .8, neck: .2, off: 1.54, offElbow: .05, main: 1.1, elbow: 2.0 },
+    { x: 13, y: -42, waist: .45, chest: .85, off: 1.65, offElbow: .1 },
+    { x: 3, y: -41, waist: -.1, chest: -.15, off: 1.0, offElbow: 2.15 }),
+  kickUpper: clip('Kickboxing', { x: -3, y: -34, waist: -.2, chest: -.4, main: .15, elbow: 1.8 },
+    { x: 10, y: -44, waist: .35, chest: .6, neck: .1, main: 2.1, elbow: .3, off: 1.05, offElbow: 2.1 },
+    { x: 11, y: -43, waist: .4, chest: .7, main: 2.3, elbow: .4 },
+    { x: 2, y: -41, chest: .25, main: 1.1, elbow: 1.9 }),
+  bodyKick: clip('Kickboxing', { x: -4, y: -39, waist: -.12, chest: -.2, thigh: 2.45, knee: -1.95, main: 1.15, elbow: 2.0 },
+    { x: 11, y: -45, waist: .24, chest: .45, neck: .1, thigh: 1.82, knee: .03, main: 1.15, elbow: 2.0, off: -.35, offElbow: 1.25 },
+    { x: 13, y: -43, waist: .4, chest: .7, thigh: 1.55, knee: .1, off: -.5, offElbow: 1.25 },
+    { x: 3, y: -40, chest: .25, thigh: 2.45, knee: -1.95, main: 1.15, elbow: 1.95 }),
+  heelKick: clip('Kickboxing', { x: -5, y: -39, waist: -.25, chest: -.4, thigh: 2.65, knee: -2.0, main: .9, elbow: 1.9, off: -.7, offElbow: 1.2 },
+    { x: 10, y: -45, waist: -.1, chest: -.2, neck: -.1, thigh: 1.85, knee: .03, main: 1.15, elbow: 1.9, off: -.5, offElbow: 1.3 },
+    { x: 13, y: -42, waist: .35, chest: .65, thigh: 1.3, knee: .15, main: 1.2, elbow: 1.9 },
+    { x: 3, y: -40, thigh: 2.4, knee: -1.95, main: 1.1, elbow: 1.95 }),
   judoPush: clip('Judo', { x: -5, y: -37, waist: -.18, chest: -.3, main: .7, elbow: 1.35, off: 1.2, offElbow: 1.0 },
     { x: 10, y: -39, waist: .35, chest: .62, main: 1.3, elbow: .1, off: 1.1, offElbow: .8 },
     { x: 11, y: -38, waist: .4, chest: .7, main: 1.35, elbow: .2 },
@@ -197,9 +209,9 @@ export function cinematicSample(f, cue = f.visualCue) {
       }
       running.rig[2] = .35; running.rig[3] = .7; running.clip = 'rush'; return running;
     }
-    const name = a.name === 'Uppercut' ? f.style === 'Ninja' ? 'risingPalm' : f.style === 'Judo' ? 'judoLift' : 'uppercut' : f.style === 'Ninja' ? a.name === 'Kick' ? 'sweep' : a.variant === 1 ? 'ninjaBackPalm' : 'ninjaPalm'
+    const name = a.name === 'Uppercut' ? f.style === 'Ninja' ? 'risingPalm' : f.style === 'Judo' ? 'judoLift' : f.style === 'Kickboxing' ? 'kickUpper' : 'uppercut' : f.style === 'Ninja' ? a.name === 'Kick' ? 'sweep' : a.variant === 1 ? 'ninjaBackPalm' : 'ninjaPalm'
       : f.style === 'Judo' ? a.name === 'Kick' ? 'footReap' : a.variant === 1 ? 'judoCollar' : 'judoPush'
-      : f.style === 'Kickboxing' ? a.name === 'Kick' ? a.signature || a.variant === 1 ? 'heelKick' : 'bodyKick' : a.variant === 1 ? 'cross' : 'jab'
+      : f.style === 'Kickboxing' ? a.name === 'Kick' ? a.signature || a.variant === 1 ? 'heelKick' : 'bodyKick' : a.variant === 1 ? 'kickCross' : 'kickJab'
       : f.style === 'Boxing' ? a.signature ? 'hook' : a.variant === 1 ? 'cross' : 'jab'
       : a.name === 'Kick' ? a.signature ? 'backKick' : a.variant === 1 ? 'roundhouse' : 'sideKick' : 'jab';
     const progress = a.elapsed <= contact ? a.elapsed / contact * .4 : .4 + (a.elapsed - contact) / Math.max(.001, a.duration - contact) * .6;

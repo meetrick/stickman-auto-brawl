@@ -62,7 +62,7 @@ validated Canvas commands and a native pose preview do not substitute for it.
    driving rush; low-contact victim knee compression.
 2. [x] Judo: two-hand entry, pull/hip loading and paired held-body motion,
    with clear miss/interruption/release behavior.
-3. [ ] Kickboxing: its own guarded punches, hip-driven body kick and heel
+3. [x] Kickboxing: its own guarded punches, hip-driven body kick and heel
    follow-through rather than reusing Boxing's punch clips.
 4. [ ] Add selectable effects-free studies/live bouts for these disciplines;
    validate complete cycles, actual grab pairing, team/KO isolation and the
