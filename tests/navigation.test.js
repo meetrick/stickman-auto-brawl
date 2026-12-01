@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readyOnLine } from '../combat-line.js?v=20261202-attack-lines';
-import { Match, STEP } from '../app.js?v=20261202-attack-lines';
+import { readyOnLine } from '../combat-line.js?v=20261202-contextual-ko';
+import { Match, STEP } from '../app.js?v=20261202-contextual-ko';
 
 test('large matches spawn in two spaced rows within floor bounds', () => {
   for (const count of [13, 16, 23, 24]) {

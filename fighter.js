@@ -1,12 +1,13 @@
-import { approachGoal } from './navigation.js?v=20261202-attack-lines';
-import { captureLine, strikeContains, readyOnLine, approachSide } from './combat-line.js?v=20261202-attack-lines';
-import { clamp, range } from './random.js?v=20261202-attack-lines';
-import { WEAPONS } from './weapons.js?v=20261202-attack-lines';
-import { STYLE_NAMES, styleProfile } from './styles.js?v=20261202-attack-lines';
-import { beginDefense, updateDefense, reactToThreat, defenseContact } from './defense.js?v=20261202-attack-lines';
-import { PERSONALITIES, chooseOpponent, retreatGoal, planBehavior } from './brain.js?v=20261202-attack-lines';
-export { PERSONALITIES } from './brain.js?v=20261202-attack-lines';
-import { areEnemies } from './teams.js?v=20261202-attack-lines';
+import { captureDefeat } from './defeat-pose.js?v=20261202-contextual-ko';
+import { approachGoal } from './navigation.js?v=20261202-contextual-ko';
+import { captureLine, strikeContains, readyOnLine, approachSide } from './combat-line.js?v=20261202-contextual-ko';
+import { clamp, range } from './random.js?v=20261202-contextual-ko';
+import { WEAPONS } from './weapons.js?v=20261202-contextual-ko';
+import { STYLE_NAMES, styleProfile } from './styles.js?v=20261202-contextual-ko';
+import { beginDefense, updateDefense, reactToThreat, defenseContact } from './defense.js?v=20261202-contextual-ko';
+import { PERSONALITIES, chooseOpponent, retreatGoal, planBehavior } from './brain.js?v=20261202-contextual-ko';
+export { PERSONALITIES } from './brain.js?v=20261202-contextual-ko';
+import { areEnemies } from './teams.js?v=20261202-contextual-ko';
 
 export const MOVES = Object.freeze({
   Punch: { damage: 6, knockback: 65, lift: 0, reach: 65, engage: 70, windup: .10, activeEnd: .17, duration: .28 },
@@ -74,9 +75,10 @@ export class Fighter {
     return true;
   }
   startDefense(kind, threat, world) { return beginDefense(this, kind, threat, world); }
-  receiveHit(damage, vx, vy, vz) {
+  receiveHit(damage, vx, vy, vz, context = null) {
     if (!this.alive) return false;
     this.hp = Math.max(0, this.hp - damage);
+    if (!this.alive) this.defeat = captureDefeat(this, vx, vy, vz, context);
     const airborne = vz > 0 || this.z > 1;
     this.vx = vx; this.vy = vy; this.vz = vz;
     this.hitSide = Math.sign(vx * this.facing) || -1;
@@ -116,7 +118,7 @@ export class Fighter {
     if (defense?.dodged) return true;
     const aim = this.attack?.name === name && this.attack.line ? this.attack.line : { dx: dx / length, dy: dy / length };
     const knockback = move.knockback * (crit ? 2 : 1) * (defense?.knockback ?? 1), lift = move.lift * (crit ? 2 : 1) * (defense?.lift ?? 1);
-    if (!target.receiveHit(move.damage * this.power * (crit ? 3 : 1) * (defense?.damage ?? 1), aim.dx * knockback, aim.dy * knockback, lift)) return false;
+    if (!target.receiveHit(move.damage * this.power * (crit ? 3 : 1) * (defense?.damage ?? 1), aim.dx * knockback, aim.dy * knockback, lift, { move: name, style: this.style, variant: this.attack?.variant || 0, signature: this.attack?.signature || null })) return false;
     if (this.attack?.name === name) this.attack.contactPoint = { x: target.x, y: target.y, z: target.z, targetId: target.id };
     target.lastAttackerId = this.id; target.retaliateUntil = world.time + 2;
     if (defense?.guard && target.alive) {

@@ -68,3 +68,17 @@ validated Canvas commands and a native pose preview do not substitute for it.
 4. [x] Add selectable effects-free studies/live bouts for these disciplines;
    validate complete cycles, actual grab pairing, team/KO isolation and the
    mobile-size 24-fighter Canvas path. Release via signed commits and a PR.
+
+## Contextual KO rest poses
+
+- [x] Capture a lethal-contact descriptor without consuming RNG; author five
+  mirrored floor silhouettes with small stat-derived limb/style variations.
+- [x] Keep actual flight/collateral physics and zero-HP elimination timing;
+  blend descending poses by landing height and preserve exact bone lengths.
+- [x] Freeze completely at ground contact or forced round-end settlement.
+  Draw settled bodies dimmer, with floor shadows, behind active fighters.
+- [x] Verify static/mirrored geometry, small-hop apex behavior, draw ordering,
+  KO immutability and unchanged prior-version physics/results/RNG samples.
+
+The added silhouette and landing layers are presentation-only. They do not
+add an after-landing ragdoll, recovery animation or clock-driven corpse motion.

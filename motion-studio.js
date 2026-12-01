@@ -1,9 +1,9 @@
-import { createBout, normalizeBoutLayout } from './bout-setup.js?v=20261202-attack-lines';
-import { STEP } from './app.js?v=20261202-attack-lines';
-import { Renderer } from './renderer.js?v=20261202-attack-lines';
-import { loadPreferences } from './settings.js?v=20261202-attack-lines';
-import { MotionDirector, fighterScale } from './motion-director.js?v=20261202-attack-lines';
-import { STUDY_PAIRS, normalizeStudyPair, sampleDisciplineStudy, disciplinePhase } from './discipline-studies.js?v=20261202-attack-lines';
+import { createBout, normalizeBoutLayout } from './bout-setup.js?v=20261202-contextual-ko';
+import { STEP } from './app.js?v=20261202-contextual-ko';
+import { Renderer } from './renderer.js?v=20261202-contextual-ko';
+import { loadPreferences } from './settings.js?v=20261202-contextual-ko';
+import { MotionDirector, fighterScale } from './motion-director.js?v=20261202-contextual-ko';
+import { STUDY_PAIRS, normalizeStudyPair, sampleDisciplineStudy, disciplinePhase } from './discipline-studies.js?v=20261202-contextual-ko';
 
 const $ = s => document.querySelector(s), canvas = $('canvas'), renderer = new Renderer(canvas), ctx = renderer.ctx;
 let storage; try { storage = localStorage; } catch { /* Embedded browser. */ }
@@ -59,11 +59,12 @@ function draw() {
   const centerY = (fighters[0].y + fighters[1].y) / 2;
   const scale = Math.min(2.2, rect.width / extent, rect.height / (220 + Math.abs(fighters[0].y - fighters[1].y)));
   const center = mode === 'study' ? 0 : (fighters[0].x + fighters[1].x) / 2;
-  for (const [index, f] of fighters.entries()) {
+  const ordered = [...fighters.entries()].sort((a, b) => Number(Boolean(b[1].settled)) - Number(Boolean(a[1].settled)) || a[1].y - b[1].y);
+  for (const [index, f] of ordered) {
     const p = director.poseFor(f, mode === 'study' ? time : world.time, mode === 'study' ? actors[index] : f);
     const x = rect.width / 2 + (f.x - center) * scale;
     ctx.save(); ctx.translate(x, floor + (f.y - centerY - f.z) * scale); ctx.scale(scale * fighterScale(f) * f.facing, scale * fighterScale(f));
-    if (!f.alive && f.z === 0) ctx.translate(0, 37);
+    if (!f.alive && f.z === 0 && !p.corpse) ctx.translate(0, 37);
     ctx.translate(...p.hip); ctx.rotate(p.rotation); ctx.translate(-p.hip[0], -p.hip[1]);
     ctx.lineCap = 'round'; ctx.lineJoin = 'round'; renderer.skeleton(p, f, '#292b27'); ctx.restore();
   }

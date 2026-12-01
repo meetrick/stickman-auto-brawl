@@ -1,6 +1,7 @@
-import { clamp } from './random.js?v=20261202-attack-lines';
-import { styleProfile } from './styles.js?v=20261202-attack-lines';
-import { MARTIAL_STANCES, MARTIAL_GUARDS, MARTIAL_DODGES, martialTrack } from './martial-motion.js?v=20261202-attack-lines';
+import { restingDefeatPose, landingDefeatPose } from './defeat-pose.js?v=20261202-contextual-ko';
+import { clamp } from './random.js?v=20261202-contextual-ko';
+import { styleProfile } from './styles.js?v=20261202-contextual-ko';
+import { MARTIAL_STANCES, MARTIAL_GUARDS, MARTIAL_DODGES, martialTrack } from './martial-motion.js?v=20261202-contextual-ko';
 
 const lerp = (a, b, t) => a + (b - a) * t;
 export const STANCES = MARTIAL_STANCES;
@@ -278,6 +279,7 @@ export function projectPose(p) {
     back: { joint: [...p.back.joint], tip: [...p.back.tip] } };
 }
 export function computePose(f) {
+  if (!f.alive && (f.settled || f.z <= 0)) return restingDefeatPose(f);
   const moving = f.alive && ['walk', 'run', 'evade'].includes(f.state), running = f.alive && ['run', 'evade'].includes(f.state);
   const phase = (f.stridePhase || 0) * (f.intent === 'flee' ? -1 : 1), wave = Math.sin(phase), other = Math.sin(phase + Math.PI);
   let lean = moving ? running ? .35 : .1 : Math.sin(f.age * 2.8 + f.id) * .025;
@@ -377,7 +379,7 @@ export function computePose(f) {
     rotation = sampleTrack([[0, 0], [.25, -.18], [.42, -.25], [.7, -.10], [1, 0]], progress)[0];
   }
   if (!f.alive) {
-    // One inert pose: no breathing, flailing, or recovery cycle after defeat.
+    // Preserve the existing airborne body until its final floor pose.
     lean = -.08; crouch = 0; weaponAngle = .35;
     main = [21, 19]; off = [-21, 11]; front = [24, -2]; back = [-18, 1];
     rotation = f.z > 0 ? f.tumble || 0 : -Math.PI / 2;
@@ -399,5 +401,6 @@ export function computePose(f) {
   const head = [shoulder[0] + Math.sin(lean) * 16, shoulder[1] - Math.cos(lean) * 16];
   const arm = target => solveLimb(shoulder, [shoulder[0] + target[0], shoulder[1] + target[1]], 23, 23, 1);
   const leg = foot => solveLimb(hip, foot, 29, 29, -1);
-  return { hip, shoulder, head, main: arm(main), off: arm(off), front: leg(front), back: leg(back), rotation, weaponAngle, ...attackTurn(f) };
+  const p = { hip, shoulder, head, main: arm(main), off: arm(off), front: leg(front), back: leg(back), rotation, weaponAngle, ...attackTurn(f) };
+  return !f.alive ? landingDefeatPose(f, p) : p;
 }

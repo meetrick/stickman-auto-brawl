@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Match } from '../app.js?v=20261202-attack-lines';
-import { Renderer } from '../renderer.js?v=20261202-attack-lines';
+import { Match } from '../app.js?v=20261202-contextual-ko';
+import { Renderer } from '../renderer.js?v=20261202-contextual-ko';
 
 test('the actual Canvas renderer handles 24-fighter team exchanges, trails, reduced motion and mobile aspect ratios', () => {
   const originals = { matchMedia: globalThis.matchMedia, ResizeObserver: globalThis.ResizeObserver, devicePixelRatio: globalThis.devicePixelRatio };

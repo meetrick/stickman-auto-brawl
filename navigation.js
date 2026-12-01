@@ -1,7 +1,7 @@
-import { clamp } from './random.js?v=20261202-attack-lines';
-import { styleProfile } from './styles.js?v=20261202-attack-lines';
-import { approachSide, readyOnLine } from './combat-line.js?v=20261202-attack-lines';
-import { areEnemies } from './teams.js?v=20261202-attack-lines';
+import { clamp } from './random.js?v=20261202-contextual-ko';
+import { styleProfile } from './styles.js?v=20261202-contextual-ko';
+import { approachSide, readyOnLine } from './combat-line.js?v=20261202-contextual-ko';
+import { areEnemies } from './teams.js?v=20261202-contextual-ko';
 
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 export function approachRadius(f) {

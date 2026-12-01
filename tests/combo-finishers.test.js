@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {Match} from '../app.js?v=20261202-attack-lines';
-import {STYLES,STYLE_NAMES} from '../styles.js?v=20261202-attack-lines';
-import {computePose} from '../pose.js?v=20261202-attack-lines';
-import {momentActorId,selectMoment} from '../impact.js?v=20261202-attack-lines';
-import {momentText,setLanguage} from '../i18n.js?v=20261202-attack-lines';
+import {Match} from '../app.js?v=20261202-contextual-ko';
+import {STYLES,STYLE_NAMES} from '../styles.js?v=20261202-contextual-ko';
+import {computePose} from '../pose.js?v=20261202-contextual-ko';
+import {momentActorId,selectMoment} from '../impact.js?v=20261202-contextual-ko';
+import {momentText,setLanguage} from '../i18n.js?v=20261202-contextual-ko';
 
 function setup(style){
  const w=new Match(5,3,{styles:Array(3).fill(style)}),[a,b,c]=w.fighters;

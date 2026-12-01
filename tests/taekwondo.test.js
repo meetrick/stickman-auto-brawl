@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {Match} from '../app.js?v=20261202-attack-lines';
-import {normalizePreferences} from '../settings.js?v=20261202-attack-lines';
-import {computePose} from '../pose.js?v=20261202-attack-lines';
+import {Match} from '../app.js?v=20261202-contextual-ko';
+import {normalizePreferences} from '../settings.js?v=20261202-contextual-ko';
+import {computePose} from '../pose.js?v=20261202-contextual-ko';
 
 test('Taekwondo can be selected, persisted and replayed without weapons',()=>{
  const prefs=normalizePreferences({styles:['Taekwondo']});assert.equal(prefs.styles[0],'Taekwondo');

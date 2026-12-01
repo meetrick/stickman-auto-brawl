@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Match, STEP } from '../app.js?v=20261202-attack-lines';
-import { Arena } from '../arena.js?v=20261202-attack-lines';
+import { Match, STEP } from '../app.js?v=20261202-contextual-ko';
+import { Arena } from '../arena.js?v=20261202-contextual-ko';
 function scene(type = 'stone') {
   const w = new Match(8, 2, { terrain: false });
   w.arena = new Arena(8, w.bounds, []); w.arena.traps = []; w.arena.bars = [];

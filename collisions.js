@@ -1,4 +1,4 @@
-import { clamp } from './random.js?v=20261202-attack-lines';
+import { clamp } from './random.js?v=20261202-contextual-ko';
 
 // Swept relative AABB: check floor depth and physical height separately.
 // A jump high over someone's head must never count as a body collision.
@@ -29,7 +29,7 @@ export function resolveDominoes(world) {
       if (speed < 90) break;
       if (target === source || !target.standing || source.flightHits.has(target.id) || !sweptBodies(source, target)) continue;
       source.flightHits.add(target.id);
-      target.receiveHit(clamp(speed * .045, 8, 24), source.vx * .72, source.vy * .72, Math.max(170, Math.abs(source.vz) * .65));
+      target.receiveHit(clamp(speed * .045, 8, 24), source.vx * .72, source.vy * .72, Math.max(170, Math.abs(source.vz) * .65), { type: 'domino' });
       source.vx *= .8; source.vy *= .8;
       world.stats.dominoes++;
       world.emit('domino', target, { text: 'DOMINO!', source: source.id });
