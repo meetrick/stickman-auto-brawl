@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Match } from '../app.js?v=20261202-attack-lines';
-import { computePose } from '../pose.js?v=20261202-attack-lines';
-import { captureDefeat, DEFEAT_KINDS, restingDefeatPose } from '../defeat-pose.js?v=20261202-attack-lines';
-import { resolveDominoes } from '../collisions.js?v=20261202-attack-lines';
+import { Match } from '../app.js?v=20261202-contextual-ko';
+import { computePose } from '../pose.js?v=20261202-contextual-ko';
+import { captureDefeat, DEFEAT_KINDS, restingDefeatPose } from '../defeat-pose.js?v=20261202-contextual-ko';
+import { resolveDominoes } from '../collisions.js?v=20261202-contextual-ko';
 const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 const cases=[['Punch','Boxing','back'],['Kick','Kickboxing','curl'],['Kick','Ninja','trip'],['Dash','Ninja','stretch'],['Grab','Judo','prone']];
 test('actual lethal contacts select the five context-specific floor poses once',()=>{
@@ -40,4 +40,33 @@ test('a fatal allied body collision retains its collateral origin and stretched 
   Object.assign(a,{x:500,y:400});Object.assign(f,{x:530,y:400,hp:1});
   a.receiveHit(1,450,0,200);a.previous={x:500,y:400,z:20};a.x=530;a.z=25;resolveDominoes(w);
   assert.equal(w.stats.dominoes,1);assert.equal(f.hp,0);assert.equal(f.defeat.kind,'stretch');
+});
+
+test('descending bodies blend by height into the final pose with exact bones and no post-landing clock',()=>{
+  const f=new Match(12,3).fighters[0];f.hp=0;
+  for(const kind of DEFEAT_KINDS)for(const spin of [-9,-3,0,3,9]){
+    f.defeat={kind,direction:spin<0?-1:1,variation:3,style:f.style};f.angularVelocity=spin<0?-4:4;f.tumble=spin;f.vz=-300;
+    for(const height of [30,23,18,12,6,.001]){
+      f.z=height;const before=structuredClone(f),p=computePose(f);assert.deepEqual(structuredClone(f),before);
+      if(height<24){
+        assert.ok(p.landingBlend>0&&p.landingBlend<=1);
+        assert.ok(Math.abs(dist(p.hip,p.waist)-18)<1e-6);assert.ok(Math.abs(dist(p.waist,p.shoulder)-21)<1e-6);
+        for(const limb of [p.main,p.off]){assert.ok(Math.abs(dist(p.shoulder,limb.joint)-23)<1e-6);assert.ok(Math.abs(dist(limb.joint,limb.tip)-23)<1e-6);}
+        for(const limb of [p.front,p.back]){assert.ok(Math.abs(dist(p.hip,limb.joint)-29)<1e-6);assert.ok(Math.abs(dist(limb.joint,limb.tip)-29)<1e-6);}
+      }
+      if(height===.001){const rest=restingDefeatPose(f);for(const key of ['hip','shoulder','head'])assert.ok(dist(p[key],rest[key])<.001);}
+    }
+    f.z=0;const final=computePose(f);f.age+=100;f.tumble+=1;assert.deepEqual(computePose(f),final);
+  }
+});
+test('rising or high KO bodies keep their physical flight pose and collateral status',()=>{
+  const w=new Match(12,3),f=w.fighters[0];f.receiveHit(999,400,0,200,{move:'Grab'});
+  for(const [z,vz]of [[10,100],[30,-300]]){f.z=z;f.vz=vz;const p=computePose(f);assert.equal(p.landingBlend,undefined);assert.equal(p.rotation,f.tumble);assert.equal(f.collateralActive,true);}
+});
+
+test('small knock-ups do not jump halfway into a floor pose at the apex',()=>{
+  const w=new Match(12,3),f=w.fighters[0];f.receiveHit(999,200,0,145,{move:'Grab'});
+  assert.ok(f.defeat.landingHeight<10);
+  f.z=9;f.vz=-1;assert.equal(computePose(f).landingBlend,undefined);
+  f.z=f.defeat.landingHeight*.5;f.vz=-100;assert.ok(Math.abs(computePose(f).landingBlend-.5)<1e-6);
 });

@@ -1,9 +1,9 @@
-import { SpectatorCamera } from './camera.js?v=20261202-attack-lines';
-import { clamp } from './random.js?v=20261202-attack-lines';
-import { barPoint } from './arena.js?v=20261202-attack-lines';
-import { WEAPONS } from './weapons.js?v=20261202-attack-lines';
-import { t, eventText } from './i18n.js?v=20261202-attack-lines';
-import { MotionDirector } from './motion-director.js?v=20261202-attack-lines';
+import { SpectatorCamera } from './camera.js?v=20261202-contextual-ko';
+import { clamp } from './random.js?v=20261202-contextual-ko';
+import { barPoint } from './arena.js?v=20261202-contextual-ko';
+import { WEAPONS } from './weapons.js?v=20261202-contextual-ko';
+import { t, eventText } from './i18n.js?v=20261202-contextual-ko';
+import { MotionDirector } from './motion-director.js?v=20261202-contextual-ko';
 const INK = '#292b27';
 export class Renderer {
   constructor(canvas) {
@@ -191,7 +191,7 @@ export class Renderer {
     const c = this.ctx, [hx, hy] = p.head;
     c.fillStyle = '#f4efdd'; c.strokeStyle = ink; c.lineWidth = 3;
     c.beginPath(); c.arc(hx, hy, 11, 0, Math.PI * 2); c.fill(); c.stroke();
-    if (f.style === 'Ninja') { c.fillStyle = ink; c.fillRect(hx - 9, hy + 1, 18, 7); }
+    if (f.style === 'Ninja' && !p.faceDown) { c.fillStyle = ink; c.fillRect(hx - 9, hy + 1, 18, 7); }
     if (f.style === 'Judo' || f.style === 'Taekwondo') {
       this.line([[p.hip[0] - 9, p.hip[1] - 3], [p.hip[0] + 9, p.hip[1] - 3], [p.hip[0] + 5, p.hip[1] + 9]], ink, 3);
     }
@@ -217,12 +217,15 @@ export class Renderer {
     c.beginPath(); c.moveTo(hx - 9, hy - 4); c.quadraticCurveTo(hx - 20 - drag, hy - 9 + flutter, hx - 29 - drag, hy - 2 + flutter); c.stroke();
     c.beginPath(); c.moveTo(hx - 9, hy - 3); c.quadraticCurveTo(hx - 17 - drag, hy + flutter, hx - 24 - drag, hy + 8 + flutter); c.stroke();
     if (f.alive && Math.cos(p.yaw || 0) >= 0) this.line([[hx + 4, hy - 1], [hx + 8, hy - 2]], ink, 2);
-    else if (!f.alive) { this.line([[hx + 3, hy - 4], [hx + 8, hy + 1]], ink, 1.5); this.line([[hx + 8, hy - 4], [hx + 3, hy + 1]], ink, 1.5); }
+    else if (!f.alive && !p.faceDown) { this.line([[hx + 3, hy - 4], [hx + 8, hy + 1]], ink, 1.5); this.line([[hx + 8, hy - 4], [hx + 3, hy + 1]], ink, 1.5); }
   }
   fighter(f, time) {
     const c = this.ctx, scale = .83 + (f.y - 245) / 335 * .23, sy = f.y - f.z, p = this.motion.poseFor(f, time);
     c.save(); c.translate(f.x, f.y); c.scale(scale, scale * .3);
-    c.fillStyle = '#37392c22'; c.beginPath(); c.ellipse(0, 0, Math.max(8, 23 - f.z * .04), 13, 0, 0, Math.PI * 2); c.fill(); c.restore();
+    const resting = f.settled && p.corpse;
+    const span = resting ? [p.head[0] - 11, p.head[0] + 11, ...[p.main, p.off, p.front, p.back].flatMap(l => [l.joint[0], l.tip[0]])] : null;
+    const low = span ? Math.min(...span) : 0, high = span ? Math.max(...span) : 0;
+    c.fillStyle = resting ? '#37392c16' : '#37392c22'; c.beginPath(); c.ellipse(resting ? (low + high) / 2 * f.facing : 0, 0, resting ? (high - low) / 2 + 6 : Math.max(8, 23 - f.z * .04), 13, 0, 0, Math.PI * 2); c.fill(); c.restore();
     if (f.state === 'run' && f.z < 2) {
       c.save(); c.fillStyle = '#889275';
       for (let i = 0; i < 3; i++) {
@@ -247,7 +250,7 @@ export class Renderer {
         c.lineCap = 'round'; c.lineJoin = 'round'; this.skeleton(pose, f, INK); c.restore();
       }
     }
-    c.save(); c.translate(f.x, sy); c.scale(scale * f.facing, scale); c.lineCap = 'round'; c.lineJoin = 'round';
+    c.save(); if (resting) c.globalAlpha *= .64; c.translate(f.x, sy); c.scale(scale * f.facing, scale); c.lineCap = 'round'; c.lineJoin = 'round';
     if (f.alive && f.attack?.signature && f.attack.elapsed < f.getMove(f.attack.name).windup) {
       c.save(); c.globalAlpha = .22; c.strokeStyle = f.color; c.lineWidth = 2;
       c.beginPath(); c.ellipse(0, 0, 22 + f.attack.elapsed * 30, 7, 0, 0, Math.PI * 2); c.stroke(); c.restore();
@@ -312,7 +315,7 @@ export class Renderer {
       const point = barPoint(bar, world.time, part === 0 ? 0 : (Math.abs(part) - .5) / 3 * bar.radius * Math.sign(part));
       objects.push({ depth: point.y, bar, part });
     }
-    objects.sort((a, b) => a.depth - b.depth).forEach(o => o.bar ? this.spinner(o.bar, world.time, o.part) : o.wall ? this.wall(o.wall) : this.fighter(o.fighter, world.time));
+    objects.sort((a, b) => Number(Boolean(b.fighter?.settled)) - Number(Boolean(a.fighter?.settled)) || a.depth - b.depth).forEach(o => o.bar ? this.spinner(o.bar, world.time, o.part) : o.wall ? this.wall(o.wall) : this.fighter(o.fighter, world.time));
     for (const e of world.effects) this.effect(e);
     c.restore();
     if (view.closeUp) {

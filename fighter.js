@@ -1,13 +1,13 @@
-import { captureDefeat } from './defeat-pose.js?v=20261202-attack-lines';
-import { approachGoal } from './navigation.js?v=20261202-attack-lines';
-import { captureLine, strikeContains, readyOnLine, approachSide } from './combat-line.js?v=20261202-attack-lines';
-import { clamp, range } from './random.js?v=20261202-attack-lines';
-import { WEAPONS } from './weapons.js?v=20261202-attack-lines';
-import { STYLE_NAMES, styleProfile } from './styles.js?v=20261202-attack-lines';
-import { beginDefense, updateDefense, reactToThreat, defenseContact } from './defense.js?v=20261202-attack-lines';
-import { PERSONALITIES, chooseOpponent, retreatGoal, planBehavior } from './brain.js?v=20261202-attack-lines';
-export { PERSONALITIES } from './brain.js?v=20261202-attack-lines';
-import { areEnemies } from './teams.js?v=20261202-attack-lines';
+import { captureDefeat } from './defeat-pose.js?v=20261202-contextual-ko';
+import { approachGoal } from './navigation.js?v=20261202-contextual-ko';
+import { captureLine, strikeContains, readyOnLine, approachSide } from './combat-line.js?v=20261202-contextual-ko';
+import { clamp, range } from './random.js?v=20261202-contextual-ko';
+import { WEAPONS } from './weapons.js?v=20261202-contextual-ko';
+import { STYLE_NAMES, styleProfile } from './styles.js?v=20261202-contextual-ko';
+import { beginDefense, updateDefense, reactToThreat, defenseContact } from './defense.js?v=20261202-contextual-ko';
+import { PERSONALITIES, chooseOpponent, retreatGoal, planBehavior } from './brain.js?v=20261202-contextual-ko';
+export { PERSONALITIES } from './brain.js?v=20261202-contextual-ko';
+import { areEnemies } from './teams.js?v=20261202-contextual-ko';
 
 export const MOVES = Object.freeze({
   Punch: { damage: 6, knockback: 65, lift: 0, reach: 65, engage: 70, windup: .10, activeEnd: .17, duration: .28 },

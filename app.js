@@ -1,13 +1,13 @@
-import { Fighter } from './fighter.js?v=20261202-attack-lines';
-import { seededRandom } from './random.js?v=20261202-attack-lines';
-import { resolveDominoes } from './collisions.js?v=20261202-attack-lines';
-import { HazardManager } from './hazards.js?v=20261202-attack-lines';
-import { Arena } from './arena.js?v=20261202-attack-lines';
-import { normalizeCount, normalizeName } from './settings.js?v=20261202-attack-lines';
-import { normalizeStyle } from './styles.js?v=20261202-attack-lines';
-import { CrowdNavigation } from './navigation.js?v=20261202-attack-lines';
-import { normalizePersonality } from './brain.js?v=20261202-attack-lines';
-import { buildTeams } from './teams.js?v=20261202-attack-lines';
+import { Fighter } from './fighter.js?v=20261202-contextual-ko';
+import { seededRandom } from './random.js?v=20261202-contextual-ko';
+import { resolveDominoes } from './collisions.js?v=20261202-contextual-ko';
+import { HazardManager } from './hazards.js?v=20261202-contextual-ko';
+import { Arena } from './arena.js?v=20261202-contextual-ko';
+import { normalizeCount, normalizeName } from './settings.js?v=20261202-contextual-ko';
+import { normalizeStyle } from './styles.js?v=20261202-contextual-ko';
+import { CrowdNavigation } from './navigation.js?v=20261202-contextual-ko';
+import { normalizePersonality } from './brain.js?v=20261202-contextual-ko';
+import { buildTeams } from './teams.js?v=20261202-contextual-ko';
 
 export const STEP = 1 / 120;
 export class Match {

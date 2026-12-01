@@ -1,5 +1,5 @@
-import { clamp } from './random.js?v=20261202-attack-lines';
-import { areEnemies } from './teams.js?v=20261202-attack-lines';
+import { clamp } from './random.js?v=20261202-contextual-ko';
+import { areEnemies } from './teams.js?v=20261202-contextual-ko';
 
 // Presentation only: never consumes match RNG or changes the simulation.
 export class SpectatorCamera {

@@ -1,4 +1,4 @@
-import { floorProjection, strikeContains } from './combat-line.js?v=20261202-attack-lines';
+import { floorProjection, strikeContains } from './combat-line.js?v=20261202-contextual-ko';
 // Renderer-only responses to recorded contacts. No anticipation of RNG outcomes.
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);

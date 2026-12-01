@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Match } from '../app.js?v=20261202-attack-lines';
-import { normalizePreferences, savePreferences, loadPreferences } from '../settings.js?v=20261202-attack-lines';
-import { PERSONALITIES } from '../brain.js?v=20261202-attack-lines';
-import { t, MESSAGES } from '../i18n.js?v=20261202-attack-lines';
+import { Match } from '../app.js?v=20261202-contextual-ko';
+import { normalizePreferences, savePreferences, loadPreferences } from '../settings.js?v=20261202-contextual-ko';
+import { PERSONALITIES } from '../brain.js?v=20261202-contextual-ko';
+import { t, MESSAGES } from '../i18n.js?v=20261202-contextual-ko';
 
 test('legacy preferences default personalities to Random without losing names or martial arts', () => {
   const p = normalizePreferences({ count: 4, names: ['봄'], styles: ['Taekwondo'] });

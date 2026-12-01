@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Fighter, MOVES } from '../fighter.js?v=20261202-attack-lines';
-import { Match, STEP } from '../app.js?v=20261202-attack-lines';
-import { seededRandom } from '../random.js?v=20261202-attack-lines';
+import { Fighter, MOVES } from '../fighter.js?v=20261202-contextual-ko';
+import { Match, STEP } from '../app.js?v=20261202-contextual-ko';
+import { seededRandom } from '../random.js?v=20261202-contextual-ko';
 
 test('seeded matches reproduce a complete physics trajectory', () => {
   const a = new Match(72), b = new Match(72);

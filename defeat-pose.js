@@ -10,7 +10,7 @@ export function captureDefeat(f, vx, vy, vz, context = {}) {
       || move === 'Punch' && style === 'Ninja' ? 'curl'
     : !move && vz > 180 ? 'prone' : !move && Math.hypot(vx, vy) > 270 ? 'stretch' : 'back';
   return Object.freeze({ kind, direction: Math.abs(vx) > 1 ? Math.sign(vx * f.facing) : Math.abs(vy) > 1 ? Math.sign(vy * f.facing) : -1,
-    variation: variationOf(f), style: f.style });
+    variation: variationOf(f), style: f.style, landingHeight: Math.max(1, Math.min(24, (Math.max(f.z, vz > 0 ? 2 : 0) + Math.max(0, vz) ** 2 / 2560) * .6)) });
 }
 const offset = (root, angle, length) => [root[0] + Math.cos(angle) * length, root[1] + Math.sin(angle) * length];
 const limb = (root, upper, bend, length) => {
@@ -41,4 +41,32 @@ export function restingDefeatPose(f) {
     for (const key of ['main', 'off', 'front', 'back']) p[key] = { joint: [-p[key].joint[0], p[key].joint[1]], tip: [-p[key].tip[0], p[key].tip[1]] };
   }
   return p;
+}
+
+const angle = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]);
+const lerp = (a, b, t) => a + (b - a) * t;
+export function landingDefeatPose(f, airborne) {
+  const height = f.defeat?.landingHeight || 24;
+  if (f.alive || f.z <= 0 || f.z >= height || f.vz >= 0) return airborne;
+  const rest = restingDefeatPose(f), u = Math.max(0, Math.min(1, 1 - f.z / height)), t = u * u * (3 - 2 * u);
+  const spin = airborne.rotation || 0;
+  // Use the predicted landing turn to choose a stable angle branch through a spin.
+  const remaining = (f.vz + Math.sqrt(f.vz ** 2 + 2560 * f.z)) / 1280;
+  const endTurn = spin + (f.angularVelocity || 0) * remaining, tau = Math.PI * 2;
+  const blendAngle = (a, b) => {
+    const end = b + Math.round((a + endTurn - b) / tau) * tau;
+    return lerp(a + spin, end, t);
+  };
+  const startWaist = airborne.waist || [lerp(airborne.hip[0], airborne.shoulder[0], 18 / 39), lerp(airborne.hip[1], airborne.shoulder[1], 18 / 39)];
+  const hip = airborne.hip.map((v, i) => lerp(v, rest.hip[i], t));
+  const waist = offset(hip, blendAngle(angle(airborne.hip, startWaist), angle(rest.hip, rest.waist)), 18);
+  const shoulder = offset(waist, blendAngle(angle(startWaist, airborne.shoulder), angle(rest.waist, rest.shoulder)), 21);
+  const head = offset(shoulder, blendAngle(angle(airborne.shoulder, airborne.head), angle(rest.shoulder, rest.head)), 16);
+  const solve = (key, sourceRoot, root, restRoot, length) => {
+    const joint = offset(root, blendAngle(angle(sourceRoot, airborne[key].joint), angle(restRoot, rest[key].joint)), length);
+    return { joint, tip: offset(joint, blendAngle(angle(airborne[key].joint, airborne[key].tip), angle(rest[key].joint, rest[key].tip)), length) };
+  };
+  return { ...rest, hip, waist, shoulder, head, main: solve('main', airborne.shoulder, shoulder, rest.shoulder, 23),
+    off: solve('off', airborne.shoulder, shoulder, rest.shoulder, 23), front: solve('front', airborne.hip, hip, rest.hip, 29),
+    back: solve('back', airborne.hip, hip, rest.hip, 29), faceDown: t > .75 && rest.faceDown, landingBlend: t };
 }
