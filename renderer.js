@@ -278,6 +278,7 @@ export class Renderer {
     }
   }
   draw(world, feedback) {
+    this.motion.observe(world);
     const c = this.ctx, dpr = Math.min(globalThis.devicePixelRatio || 1, 2);
     const rect = this.rect;
     if (!rect.width || !rect.height) return;

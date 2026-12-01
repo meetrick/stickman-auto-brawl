@@ -1,3 +1,4 @@
+import { contactCues } from './exchange-motion.js?v=20261121-name-teams';
 import { cinematicSample, rigPose, contactLeg } from './cinematic-rig.js?v=20261121-name-teams';
 import { computePose, projectPose, attackTurn } from './pose.js?v=20261121-name-teams';
 
@@ -17,9 +18,10 @@ export function visualPose(f) {
 // Renderer-owned state only: never writes to a Fighter or consumes world RNG.
 export class MotionDirector {
   constructor() { this.reset(); }
-  reset() { this.states = new WeakMap(); }
+  reset() { this.states = new WeakMap(); this.cues = new Map(); }
+  observe(world) { this.cues = contactCues(world); }
   poseFor(f, time, identity = f) {
-    const sample = cinematicSample(f);
+    const sample = cinematicSample(f, this.cues.get(f.id) || f.visualCue);
     if (!sample) { this.states.delete(identity); return projectPose(computePose(f)); }
     let state = this.states.get(identity);
     if (!state || time < state.time || time - state.time > .25 || state.facing !== f.facing) {
@@ -28,10 +30,11 @@ export class MotionDirector {
       this.states.set(identity, state);
     }
     if (time === state.time && state.output) return state.output;
-    const key = `${f.style}:${sample.clip}:${f.attack?.serial ?? ''}`;
+    const key = `${f.style}:${sample.clip}:${f.attack?.serial ?? ''}:${sample.beat ?? ''}`;
     if (key !== state.key) {
       state.key = key; state.from = [...state.current]; state.entered = time;
-      state.duration = f.attack ? Math.min(.065, (sample.contact || .12) * .45) : sample.clip === 'hit' ? .035 : .16;
+      state.duration = f.attack ? Math.min(f.attack.counter || f.attack.chain > 1 ? .035 : .055, (sample.contact || .12) * .45)
+        : sample.clip === 'hit' ? .02 : f.defense ? .045 : time < f.counterUntil || f.followUp ? .08 : .14;
       state.priorContacts = [...state.contacts];
     }
     let mix = Math.min(1, (time - state.entered) / state.duration);

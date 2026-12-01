@@ -45,7 +45,7 @@ animation data or named character moves are imported.
 1. [x] Separate coiling, late acceleration, contact, follow-through and
    rechambering. Strengthen the Boxing jab/cross/hook/uppercut and Taekwondo
    chambered body/high kicks while retaining the existing contact times.
-2. [ ] Drive distinct head/body recoil, guard compression and defensive
+2. [x] Drive distinct head/body recoil, guard compression and defensive
    recovery from actual combat events. Keep visual state renderer-owned.
 3. [ ] Align the effects-free study's exchanges and counter beats with the
    authored tracks; apply the layer in both live bouts and normal crowds.

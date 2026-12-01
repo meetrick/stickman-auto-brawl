@@ -45,6 +45,7 @@ function draw() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = '#eeeadd'; ctx.fillRect(0, 0, rect.width, rect.height);
   const floor = rect.height * .79;
   ctx.strokeStyle = '#c4c9b5'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, floor + 2); ctx.lineTo(rect.width, floor + 2); ctx.stroke();
+  if (mode === 'live') director.observe(world);
   const fighters = mode === 'study' ? actors.map((f, i) => sampleStudyActor(f, i, time)) : world.fighters;
   const extent = mode === 'study' ? time < 2 ? 440 - 140 * time / 2 : 300 : Math.max(300, Math.abs(fighters[0].x - fighters[1].x) + 150);
   const centerY = (fighters[0].y + fighters[1].y) / 2;

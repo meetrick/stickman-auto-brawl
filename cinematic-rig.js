@@ -1,3 +1,4 @@
+import { hitRig, defenseRig } from './exchange-motion.js?v=20261121-name-teams';
 import { styleProfile } from './styles.js?v=20261121-name-teams';
 
 // Forward-kinematic full-body channels. Angles are radians from vertical;
@@ -137,21 +138,14 @@ function runRig(style, phase, retreat) {
   return { rig, contacts: [p < .46, p >= .5 && p < .96], clip: retreat ? 'retreat' : 'run', phase: p };
 }
 
-export function cinematicSample(f) {
+export function cinematicSample(f, cue = f.visualCue) {
   const ready = READY_RIGS[f.style];
   if (!ready || f.weapon !== 'None' || !f.alive || f.z > 1 || f.heldBy != null || f.landing > 0) return null;
   if (f.stun > 0) {
     if (f.state !== 'hit') return null;
-    const r = [...ready], recoil = Math.sin(clamp(f.stun / .16, 0, 1) * Math.PI * .8), side = f.hitSide || -1;
-    r[1] += recoil * 7; r[2] = side * .28 * recoil; r[3] = side * .8 * recoil; r[4] = side * .5 * recoil;
-    return { rig: r, contacts: [true, true], clip: 'hit' };
+    return hitRig(f, ready, cue);
   }
-  if (f.defense) {
-    const d = f.defense, amount = Math.sin(clamp(d.elapsed / d.duration, 0, 1) * Math.PI);
-    const target = pose(f.style, d.kind === 'guard' ? { y: ready[1] + 5, chest: -.2, main: 1.4, elbow: 1.8, off: 1.0, offElbow: 2.2 }
-      : { y: { Ninja: -23, Boxing: -31, Judo: -32, Kickboxing: -37, Taekwondo: -43 }[f.style], waist: -.25, chest: -.72, neck: -.35 });
-    return { rig: ready.map((v, i) => lerp(v, target[i], amount)), contacts: [true, true], clip: d.kind };
-  }
+  if (f.defense) return defenseRig(f, ready, cue);
   if (f.attack) {
     const a = f.attack, special = a.finisher ? styleProfile(f.style).finisher : styleProfile(f.style).signature;
     const contact = a.contactAt ?? (a.signature ? special.timing.windup : { Punch: .1, Kick: .18, Uppercut: .23, Dash: .12 }[a.name]);
