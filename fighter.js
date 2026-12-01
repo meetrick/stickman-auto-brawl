@@ -1,10 +1,12 @@
-import { clamp, range } from './random.js?v=20261201-discipline-motion';
-import { WEAPONS } from './weapons.js?v=20261201-discipline-motion';
-import { STYLE_NAMES, styleProfile } from './styles.js?v=20261201-discipline-motion';
-import { beginDefense, updateDefense, reactToThreat, defenseContact } from './defense.js?v=20261201-discipline-motion';
-import { PERSONALITIES, chooseOpponent, retreatGoal, planBehavior } from './brain.js?v=20261201-discipline-motion';
-export { PERSONALITIES } from './brain.js?v=20261201-discipline-motion';
-import { areEnemies } from './teams.js?v=20261201-discipline-motion';
+import { approachGoal } from './navigation.js?v=20261202-attack-lines';
+import { captureLine, strikeContains, readyOnLine, approachSide } from './combat-line.js?v=20261202-attack-lines';
+import { clamp, range } from './random.js?v=20261202-attack-lines';
+import { WEAPONS } from './weapons.js?v=20261202-attack-lines';
+import { STYLE_NAMES, styleProfile } from './styles.js?v=20261202-attack-lines';
+import { beginDefense, updateDefense, reactToThreat, defenseContact } from './defense.js?v=20261202-attack-lines';
+import { PERSONALITIES, chooseOpponent, retreatGoal, planBehavior } from './brain.js?v=20261202-attack-lines';
+export { PERSONALITIES } from './brain.js?v=20261202-attack-lines';
+import { areEnemies } from './teams.js?v=20261202-attack-lines';
 
 export const MOVES = Object.freeze({
   Punch: { damage: 6, knockback: 65, lift: 0, reach: 65, engage: 70, windup: .10, activeEnd: .17, duration: .28 },
@@ -62,6 +64,10 @@ export class Fighter {
     if (signature) { this.signatureCooldown = 7; variant = 0; }
     this.attack = { name, serial: ++this.attackSerial, targetId: target.id, signature, finisher: Boolean(finisher), chain: Math.min(3, (this.comboStep || 0) + 1), elapsed: 0, duration: signature ? special.timing.duration : this.getMove(name).duration, variant, resolved: false, connected: false, hitIds: [], dx: dx / length, dy: dy / length };
     this.attack.contactAt = this.getMove(name).windup;
+    this.attack.line = captureLine(this, target, name, this.getMove(name));
+    this.attack.dx = this.attack.line.dx; this.attack.dy = this.attack.line.dy;
+    this.attack.lastX = this.x; this.attack.lastY = this.y;
+    this.facing = this.attack.dx >= 0 ? 1 : -1;
     this.engagementTargetId = target.id;
     this.state = 'attack'; this.vx = this.vy = 0;
     if (name === 'JumpKick') { this.vz = 195; this.jumpCooldown = 3.5; }
@@ -102,13 +108,16 @@ export class Fighter {
   hit(target, world, name) {
     if (!areEnemies(this, target)) return false;
     if (name === 'WeaponStrike' && this.weapon === 'None') return false;
+    if (this.attack?.name === name && this.attack.line && !strikeContains(this, target)) return false;
     if (world.arena && !world.arena.attackClear(this, target)) return false;
     const move = this.getMove(name), dx = target.x - this.x, dy = target.y - this.y, length = Math.hypot(dx, dy) || 1;
     const crit = this.attack?.name === name ? (this.attack.crit ??= world.rng() < .1) : world.rng() < .1;
     const defense = defenseContact(target, this, name, world, crit);
     if (defense?.dodged) return true;
+    const aim = this.attack?.name === name && this.attack.line ? this.attack.line : { dx: dx / length, dy: dy / length };
     const knockback = move.knockback * (crit ? 2 : 1) * (defense?.knockback ?? 1), lift = move.lift * (crit ? 2 : 1) * (defense?.lift ?? 1);
-    if (!target.receiveHit(move.damage * this.power * (crit ? 3 : 1) * (defense?.damage ?? 1), dx / length * knockback, dy / length * knockback, lift)) return false;
+    if (!target.receiveHit(move.damage * this.power * (crit ? 3 : 1) * (defense?.damage ?? 1), aim.dx * knockback, aim.dy * knockback, lift)) return false;
+    if (this.attack?.name === name) this.attack.contactPoint = { x: target.x, y: target.y, z: target.z, targetId: target.id };
     target.lastAttackerId = this.id; target.retaliateUntil = world.time + 2;
     if (defense?.guard && target.alive) {
       target.defense = defense.guard; target.stun = 0; target.state = 'guard';
@@ -126,7 +135,10 @@ export class Fighter {
     if (signature) world.stats.signatures = (world.stats.signatures || 0) + 1;
     const chain = defense?.guard ? 0 : this.attack?.chain || 1;
     if (chain > 1) world.stats.comboHits = (world.stats.comboHits || 0) + 1;
-    world.emit('hit', target, { text: crit ? 'CRIT!' : signature || text, signature, chain, finisher: Boolean(this.attack?.finisher), counter: Boolean(this.attack?.counter), blocked: Boolean(defense?.guard), variant: this.attack?.name === name ? this.attack.variant : 0, move: name, weapon: this.weapon, style: this.style, source: this.id, crit }); return true;
+    const line = this.attack?.name === name && !this.attack.line?.legacy ? this.attack.line : null;
+    const floorLine = line ? { x: this.x, y: this.y, dx: line.dx, dy: line.dy, halfWidth: line.halfWidth, reach: line.reach,
+      back: 10 + (name === 'Dash' ? Math.max(0, (this.x - this.attack.lastX) * line.dx + (this.y - this.attack.lastY) * line.dy) : 0) } : null;
+    world.emit('hit', target, { floorLine, text: crit ? 'CRIT!' : signature || text, signature, chain, finisher: Boolean(this.attack?.finisher), counter: Boolean(this.attack?.counter), blocked: Boolean(defense?.guard), variant: this.attack?.name === name ? this.attack.variant : 0, move: name, weapon: this.weapon, style: this.style, source: this.id, crit }); return true;
   }
   moveToward(goal, world, hurry = false) {
     const waypoint = world.arena?.waypoint(this, goal, world) || goal;
@@ -137,6 +149,11 @@ export class Fighter {
     world.navigation?.steer(this, world);
     this.state = multiplier > 1.1 ? 'run' : 'walk'; this.sprinting = sprint;
     if (Math.abs(dx) > 4) this.facing = dx > 0 ? 1 : -1;
+  }
+  positionFor(target, world) {
+    const planned = world.navigation?.goalFor(this, target);
+    const goal = planned && readyOnLine(planned, target) ? planned : approachGoal(this, target, world.bounds);
+    return world.arena?.isBlocked(goal.x, goal.y, 18) ? target : goal;
   }
   think(dt, world) {
     if (world.time < (this.readyAt || 0) || !this.standing || this.landing > 0 || this.attack || this.defense) return;
@@ -179,6 +196,14 @@ export class Fighter {
       }
       this.fleeUntil = 0; this.courageUntil = world.time + 1.2;
     }
+    if (this.weapon === 'None' && !readyOnLine(this, target) && distance < 260) {
+      if (this.alignTargetId !== target.id) { this.alignTargetId = target.id; this.alignUntil = world.time + .45; }
+      if (world.time >= (this.alignUntil || 0)) { world.navigation?.reconsider?.(this); this.alignUntil = world.time + .45; }
+      const goal = this.positionFor(target, world);
+      this.intent = 'align'; this.moveToward(goal, world, this.style === 'Ninja' && distance > 130);
+      this.facing = -approachSide(this, target); this.state = 'evade'; return;
+    }
+    this.alignTargetId = null;
     if (world.time >= (this.decisionAt || 0)) {
       this.decisionAt = world.time + range(world.rng, .55, 1.1);
       this.flankSide = world.rng() < .5 ? -1 : 1;
@@ -186,12 +211,11 @@ export class Fighter {
     }
     if (this.cooldown <= 0 && target.z < 65) {
       if (target.id === this.counterTargetId && world.time < this.counterUntil && distance <= MOVES.Punch.engage) {
-        this.counterTargetId = null;
-        if (this.startAttack('Punch', target)) { this.attack.counter = true; this.intent = 'counter'; return; }
+        if (this.startAttack('Punch', target)) { this.counterTargetId = null; this.attack.counter = true; this.intent = 'counter'; return; }
       }
       if (this.followUp && world.time < this.followUpUntil && distance < MOVES[this.followUp].engage) {
-        const name = this.followUp; this.followUp = null;
-        if (this.startAttack(name, target)) { this.intent = 'combo'; return; }
+        const name = this.followUp;
+        if (this.startAttack(name, target)) { this.followUp = null; this.intent = 'combo'; return; }
       }
       let choices = MOVE_NAMES.filter(name => (discipline.weights[name] > 0 || name === 'WeaponStrike' && this.weapon !== 'None') && distance <= this.getMove(name).engage && (name !== 'JumpKick' || !(this.jumpCooldown > 0)) && (name !== 'Grab' || target.standing));
       const preferred = this.weapon !== 'None' ? 'WeaponStrike' : discipline.preferred;
@@ -217,7 +241,7 @@ export class Fighter {
     if (this.flank && distance < 180 && distance > 45) {
       this.intent = 'flank';
       this.moveToward({ x: clamp(target.x - dy / distance * 85 * this.flankSide, b.left + 18, b.right - 18), y: clamp(target.y + dx / distance * 85 * this.flankSide, b.top + 18, b.bottom - 18) }, world, true);
-    } else if (distance > 37) { this.intent = 'chase'; this.moveToward(world.navigation?.goalFor(this, target) || target, world, (this.personality === 'Aggressive' && distance > 170) || (this.personality === 'Brawler' && distance > 70)); }
+    } else if (distance > 37) { this.intent = 'chase'; this.moveToward(this.positionFor(target, world), world, (this.personality === 'Aggressive' && distance > 170) || (this.personality === 'Brawler' && distance > 70)); }
   }
   updateAttack(dt, world) {
     const a = this.attack, move = this.getMove(a.name); a.elapsed += dt;
@@ -236,7 +260,7 @@ export class Fighter {
       const target = world.fighters.find(f => f.id === a.targetId);
       if (!a.attempted && a.elapsed >= move.windup) {
         a.attempted = true;
-        if (target?.standing && areEnemies(this, target) && Math.hypot(target.x - this.x, target.y - this.y) < move.reach + 12 && (!world.arena || world.arena.attackClear(this, target))) {
+        if (target?.standing && areEnemies(this, target) && strikeContains(this, target, move) && (!world.arena || world.arena.attackClear(this, target))) {
           this.holdingId = target.id; target.heldBy = this.id; target.heldStyle = this.style; target.heldSignature = a.signature; target.attack = null; target.collateralActive = false;
           target.defense = null; target.counterTargetId = null;
           world.emit('grab', target, { text: 'GRABBED!', source: this.id });
@@ -255,14 +279,13 @@ export class Fighter {
     } else if (!a.resolved && a.elapsed >= move.windup && a.elapsed < (move.activeEnd || move.duration - .05)) {
       const candidates = world.fighters.filter(f => areEnemies(this, f) && f.alive && f.heldBy == null
         && !a.hitIds.includes(f.id)
-        && Math.hypot(f.x - this.x, f.y - this.y) <= move.reach + 12 && Math.abs(f.z - this.z) < 85
-        && (a.name !== 'WeaponStrike' || Math.abs((f.x - this.x) * a.dy - (f.y - this.y) * a.dx) < move.arcWidth)
-        && (f.x - this.x) * a.dx + (f.y - this.y) * a.dy > (a.name === 'JumpKick' ? -28 : -15));
+        && strikeContains(this, f, move));
       candidates.sort((f, g) => Math.hypot(f.x - this.x, f.y - this.y) - Math.hypot(g.x - this.x, g.y - this.y));
       if (candidates[0] && this.hit(candidates[0], world, a.name)) {
         a.hitIds.push(candidates[0].id); a.resolved = a.hitIds.length >= (move.cleave || 1);
       }
     }
+    a.lastX = this.x; a.lastY = this.y;
     if (a.elapsed >= move.duration) {
       this.releaseGrab(world); this.attack = null;
       this.cooldown = (this.weapon === 'None' ? range(world.rng, .18, .42) : range(world.rng, .22, .55)) * this.tempo;

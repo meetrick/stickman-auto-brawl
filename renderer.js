@@ -1,9 +1,9 @@
-import { SpectatorCamera } from './camera.js?v=20261201-discipline-motion';
-import { clamp } from './random.js?v=20261201-discipline-motion';
-import { barPoint } from './arena.js?v=20261201-discipline-motion';
-import { WEAPONS } from './weapons.js?v=20261201-discipline-motion';
-import { t, eventText } from './i18n.js?v=20261201-discipline-motion';
-import { MotionDirector } from './motion-director.js?v=20261201-discipline-motion';
+import { SpectatorCamera } from './camera.js?v=20261202-attack-lines';
+import { clamp } from './random.js?v=20261202-attack-lines';
+import { barPoint } from './arena.js?v=20261202-attack-lines';
+import { WEAPONS } from './weapons.js?v=20261202-attack-lines';
+import { t, eventText } from './i18n.js?v=20261202-attack-lines';
+import { MotionDirector } from './motion-director.js?v=20261202-attack-lines';
 const INK = '#292b27';
 export class Renderer {
   constructor(canvas) {

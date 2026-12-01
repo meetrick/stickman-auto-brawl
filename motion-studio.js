@@ -1,8 +1,9 @@
-import { Match, STEP } from './app.js?v=20261201-discipline-motion';
-import { Renderer } from './renderer.js?v=20261201-discipline-motion';
-import { loadPreferences } from './settings.js?v=20261201-discipline-motion';
-import { MotionDirector, fighterScale } from './motion-director.js?v=20261201-discipline-motion';
-import { STUDY_PAIRS, normalizeStudyPair, sampleDisciplineStudy, disciplinePhase } from './discipline-studies.js?v=20261201-discipline-motion';
+import { createBout, normalizeBoutLayout } from './bout-setup.js?v=20261202-attack-lines';
+import { STEP } from './app.js?v=20261202-attack-lines';
+import { Renderer } from './renderer.js?v=20261202-attack-lines';
+import { loadPreferences } from './settings.js?v=20261202-attack-lines';
+import { MotionDirector, fighterScale } from './motion-director.js?v=20261202-attack-lines';
+import { STUDY_PAIRS, normalizeStudyPair, sampleDisciplineStudy, disciplinePhase } from './discipline-studies.js?v=20261202-attack-lines';
 
 const $ = s => document.querySelector(s), canvas = $('canvas'), renderer = new Renderer(canvas), ctx = renderer.ctx;
 let storage; try { storage = localStorage; } catch { /* Embedded browser. */ }
@@ -16,6 +17,7 @@ const words = {
   run: ['Run in', '달려서 진입'], ready: ['Brake & ready', '멈추고 대련 자세'], exchange: ['Grounded exchange', '지상 공방'],
   reset: ['Reset & guard', '물러서서 가드'], jab: ['Jab & slip', '잽과 회피'], kick: ['Side kick', '옆차기'], hook: ['Hook & guard', '훅과 방어'], reaction: ['Hit reaction', '피격 반응'],
   counter: ['Slip & counter', '회피 후 반격'], combo: ['Jab · cross · uppercut', '잽 · 스트레이트 · 어퍼컷'],
+  layout: ['Live starting positions', '실제 대련 시작 위치'], level: ['Side by side', '나란히'], diagonal: ['Diagonal', '대각선'],
   pair: ['Style matchup', '무술 조합'], Ninja: ['NINJA', '닌자'], Judo: ['JUDO', '유도'], Kickboxing: ['KICKBOXING', '킥복싱'], Boxing: ['BOXING', '복싱'], Taekwondo: ['TAEKWONDO', '태권도'],
   palm: ['Low palm', '낮은 손바닥 공격'], sweep: ['Rotating sweep', '회전 쓸어차기'], slip: ['Low slip', '낮게 회피'], rush: ['Driving rush', '낮은 돌파'],
   grip: ['Two-hand grip', '양손 잡기'], load: ['Hip loading', '골반에 싣기'], throw: ['Hip throw', '허리 던지기'], hipTurn: ['Turning throw', '돌아 던지기'],
@@ -24,16 +26,12 @@ const words = {
   boxing: ['BOXING', '복싱'], taekwondo: ['TAEKWONDO', '태권도'], bout: ['Live bout', '실제 대련'], ended: ['Round over', '대련 종료'],
 };
 const tr = key => words[key][locale === 'ko' ? 1 : 0];
-let pair = normalizeStudyPair(new URLSearchParams(location.search).get('pair'));
-const makeWorld = () => {
-  const styles = STUDY_PAIRS[pair].styles;
-  const match = new Match(12, 2, { styles, personalities: ['Aggressive', 'Aggressive'], names: styles.map(style => style.toUpperCase()) });
-  match.fighters.forEach((f, i) => { f.x = 540 + i * 120; f.y = 400; });
-  return match;
-};
+const params = new URLSearchParams(location.search);
+let pair = normalizeStudyPair(params.get('pair')), layout = normalizeBoutLayout(params.get('layout'));
+const makeWorld = () => createBout(STUDY_PAIRS[pair].styles, layout);
 let actors = makeWorld().fighters;
 const director = new MotionDirector();
-let world = makeWorld(), mode = 'study', time = 0, last = 0, accumulator = 0, speed = 1;
+let world = makeWorld(), mode = params.get('mode') === 'live' ? 'live' : 'study', time = 0, last = 0, accumulator = 0, speed = 1;
 let paused = matchMedia('(prefers-reduced-motion: reduce)').matches;
 function translate() {
   document.documentElement.lang = locale;
@@ -41,7 +39,8 @@ function translate() {
   $('#language').textContent = locale === 'en' ? '한국어' : 'English';
   $('#pause').textContent = tr(paused ? 'resume' : 'pause');
   $('#effects-label').textContent = tr('effects'); $('#boxer-label').textContent = tr(STUDY_PAIRS[pair].styles[0]); $('#kicker-label').textContent = tr(STUDY_PAIRS[pair].styles[1]);
-  $('#pair-label').textContent = tr('pair');
+  $('#pair-label').textContent = tr('pair'); $('#layout-label').textContent = tr('layout');
+  for (const option of $('#bout-layout').options) option.textContent = tr(option.value);
   for (const option of $('#study-pair').options) option.textContent = STUDY_PAIRS[option.value].styles.map(tr).join(' / ');
   $('#mode-note').textContent = tr(mode === 'study' ? 'studyNote' : 'liveNote');
   $('#speed').textContent = `${speed}×`;
@@ -79,7 +78,7 @@ function draw() {
 function setMode(next) {
   mode = next; time = accumulator = last = 0; world = makeWorld(); director.reset();
   $('#study').setAttribute('aria-pressed', String(mode === 'study')); $('#live').setAttribute('aria-pressed', String(mode === 'live'));
-  $('#timeline').disabled = mode === 'live'; translate(); draw();
+  $('#timeline').disabled = mode === 'live'; $('#bout-layout').disabled = mode !== 'live'; translate(); draw();
 }
 $('#study').onclick = () => setMode('study'); $('#live').onclick = () => setMode('live');
 $('#pause').onclick = () => { paused = !paused; last = 0; translate(); draw(); };
@@ -99,7 +98,8 @@ function renderBookmarks() {
 for (const key of Object.keys(STUDY_PAIRS)) {
   const option = document.createElement('option'); option.value = key; $('#study-pair').append(option);
 }
-$('#study-pair').value = pair;
+$('#study-pair').value = pair; $('#bout-layout').value = layout;
+$('#bout-layout').onchange = event => { layout = normalizeBoutLayout(event.target.value); setMode('live'); };
 $('#study-pair').onchange = event => {
   pair = normalizeStudyPair(event.target.value); actors = makeWorld().fighters; renderBookmarks(); setMode(mode);
 };
@@ -107,7 +107,7 @@ $('#timeline').oninput = () => seek(Number($('#timeline').value));
 renderBookmarks();
 document.addEventListener('visibilitychange', () => { last = 0; });
 new ResizeObserver(draw).observe(canvas);
-translate();
+setMode(mode);
 function frame(now) {
   const elapsed = last ? Math.min(.05, (now - last) / 1000) * speed : 0; last = now;
   if (!paused && !document.hidden) {

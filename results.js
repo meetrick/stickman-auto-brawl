@@ -1,5 +1,5 @@
-import { escapeHTML } from './settings.js?v=20261201-discipline-motion';
-import { t } from './i18n.js?v=20261201-discipline-motion';
+import { escapeHTML } from './settings.js?v=20261202-attack-lines';
+import { t } from './i18n.js?v=20261202-attack-lines';
 
 export function rankLabel(entry) {
   return entry.rank == null ? '—' : t(entry.tied ? 'tiedPlace' : 'place', { rank: entry.rank });

@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {Match, STEP} from '../app.js?v=20261201-discipline-motion';
-import {STYLES, STYLE_NAMES} from '../styles.js?v=20261201-discipline-motion';
-import {computePose} from '../pose.js?v=20261201-discipline-motion';
+import {Match, STEP} from '../app.js?v=20261202-attack-lines';
+import {STYLES, STYLE_NAMES} from '../styles.js?v=20261202-attack-lines';
+import {computePose} from '../pose.js?v=20261202-attack-lines';
 
 function setup(style){
  const w=new Match(12,3,{styles:Array(3).fill(style)}),[a,b,c]=w.fighters;

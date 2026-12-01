@@ -1,5 +1,6 @@
-import { range } from './random.js?v=20261201-discipline-motion';
-import { areEnemies } from './teams.js?v=20261201-discipline-motion';
+import { range } from './random.js?v=20261202-attack-lines';
+import { areEnemies } from './teams.js?v=20261202-attack-lines';
+import { strikeContains } from './combat-line.js?v=20261202-attack-lines';
 
 export const DEFENSE_PROFILES = {
   Ninja: { reaction: .46, guard: .15, speed: 300 },
@@ -53,6 +54,7 @@ export function reactToThreat(f, world) {
     if (!areEnemies(f, other) || !other.alive || !a || a.resolved || a.targetId !== f.id || a.elapsed < .025) return false;
     const move = other.getMove(a.name), remaining = move.windup - a.elapsed;
     return remaining >= .035 && remaining <= .18 && Math.hypot(other.x - f.x, other.y - f.y) < move.reach + 60
+      && (!a.line || strikeContains(other, f, move, 60))
       && !f.reactedAttacks.has(`${other.id}:${a.serial}`);
   });
   if (!threat) return false;

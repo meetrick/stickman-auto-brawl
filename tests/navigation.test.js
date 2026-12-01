@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Match, STEP } from '../app.js?v=20261201-discipline-motion';
+import { readyOnLine } from '../combat-line.js?v=20261202-attack-lines';
+import { Match, STEP } from '../app.js?v=20261202-attack-lines';
 
 test('large matches spawn in two spaced rows within floor bounds', () => {
   for (const count of [13, 16, 23, 24]) {
@@ -23,7 +24,8 @@ test('approach slots spread attackers without consuming RNG or putting grabs out
     assert.notEqual(id, target.id);
     assert.ok(Math.hypot(p.goal.x - target.x, p.goal.y - target.y) <= 55);
   }
-  const duel = new Match(12, 2); duel.navigation.plan(duel); assert.equal(duel.navigation.plans.size, 0);
+  const duel = new Match(12, 2); duel.navigation.plan(duel); assert.equal(duel.navigation.plans.size, 2);
+  for (const plan of duel.navigation.plans.values()) assert.ok(readyOnLine(plan.goal, duel.fighters[plan.targetId]));
 });
 test('gentle separation resolves coincident feet and preserves held, airborne, attacking and dead bodies', () => {
   const w = new Match(4, 8);

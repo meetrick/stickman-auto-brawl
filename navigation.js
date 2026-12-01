@@ -1,8 +1,18 @@
-import { clamp } from './random.js?v=20261201-discipline-motion';
-import { styleProfile } from './styles.js?v=20261201-discipline-motion';
-import { areEnemies } from './teams.js?v=20261201-discipline-motion';
+import { clamp } from './random.js?v=20261202-attack-lines';
+import { styleProfile } from './styles.js?v=20261202-attack-lines';
+import { approachSide, readyOnLine } from './combat-line.js?v=20261202-attack-lines';
+import { areEnemies } from './teams.js?v=20261202-attack-lines';
 
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+export function approachRadius(f) {
+  const preferred = styleProfile(f.style).preferred;
+  return preferred === 'Grab' ? 42 : preferred === 'Punch' ? 52 : 70;
+}
+export function approachGoal(f, target, bounds, side = approachSide(f, target), lane = 0) {
+  const radius = approachRadius(f), goal = { x: target.x + side * radius, y: target.y + lane };
+  if (bounds) { goal.x = clamp(goal.x, bounds.left + 8, bounds.right - 8); goal.y = clamp(goal.y, bounds.top + 8, bounds.bottom - 8); }
+  return goal;
+}
 // Only free footwork participates. Throws, recoil, dodges and settled bodies
 // belong to combat physics, never to crowd correction.
 const movable = f => f.standing && !f.attack && !f.defense && !f.collateralActive
@@ -15,7 +25,8 @@ export class CrowdNavigation {
     this.nextPlan = world.time + .2;
     const alive = world.fighters.filter(f => f.alive && f.heldBy == null);
     const previous = this.plans; this.plans = new Map();
-    if (alive.length <= 2) return;
+    this.bounds = world.bounds;
+    if (alive.length <= 1) return;
     const load = new Map(), reserved = [], b = world.bounds;
     // Rotate priority deterministically, without consuming combat RNG.
     const offset = (world.seed + Math.floor(world.time * 5)) % alive.length;
@@ -34,20 +45,27 @@ export class CrowdNavigation {
         target = enemies.reduce((a, g) => score(g) < score(a) ? g : a);
       }
       load.set(target.id, (load.get(target.id) || 0) + 1);
-      const preferred = styleProfile(f.style).preferred;
-      const radius = preferred === 'Grab' ? 42 : preferred === 'Punch' ? 52 : 70;
-      const angle = Math.atan2(f.y - target.y, f.x - target.x);
-      let best = null, bestScore = Infinity;
-      for (let slot = 0; slot < 8; slot++) {
-        const a = angle + slot * Math.PI / 4;
-        const goal = { x: clamp(target.x + Math.cos(a) * radius, b.left + 18, b.right - 18),
-          y: clamp(target.y + Math.sin(a) * radius, b.top + 18, b.bottom - 18) };
+      const side = approachSide(f, target), candidates = [];
+      const depth = Math.min(20, Math.floor((8 + approachRadius(f) * .22) * .9));
+      const lanes = alive.length <= 2 ? [0] : [-depth, depth];
+      for (const sector of [side, -side]) for (const lane of lanes) {
+        const goal = approachGoal(f, target, b, sector, lane);
+        if (!readyOnLine(goal, target)) continue;
         let score = distance(f, goal);
-        for (const g of alive) if (g !== f && g !== target && g.z < 20) score += Math.max(0, 65 - distance(goal, g)) * 2;
-        for (const g of reserved) score += Math.max(0, 55 - distance(goal, g)) * 3;
-        if (score < bestScore) { bestScore = score; best = goal; }
+        for (const g of alive) if (g !== f && g !== target && g.z < 20) score += Math.max(0, 52 - distance(goal, g)) * 1.6;
+        for (const g of reserved) score += Math.max(0, 40 - distance(goal, g)) * 2;
+        if (old?.targetId === target.id && old.side === sector && old.lane === lane) score -= 18;
+        candidates.push({ goal, side: sector, lane, score });
       }
-      this.plans.set(f.id, { targetId: target.id, goal: best }); reserved.push(best);
+      candidates.sort((a, b) => a.score - b.score);
+      let best = candidates[0];
+      const prior = candidates.find(p => old?.targetId === target.id && p.side === old.side && p.lane === old.lane);
+      if (prior && world.time < old.holdUntil && prior.score <= best.score + 65) best = prior;
+      if (!best) continue;
+      const unchanged = old?.targetId === target.id && old.side === best.side && old.lane === best.lane;
+      this.plans.set(f.id, { targetId: target.id, goal: best.goal, side: best.side, lane: best.lane,
+        holdUntil: unchanged ? old.holdUntil : world.time + .35 });
+      reserved.push(best.goal);
     }
   }
   targetFor(f, enemies) {
@@ -55,8 +73,9 @@ export class CrowdNavigation {
   }
   goalFor(f, target) {
     const plan = this.plans.get(f.id);
-    return plan?.targetId === target.id ? plan.goal : target;
+    return plan?.targetId === target.id ? plan.goal : approachGoal(f, target, this.bounds);
   }
+  reconsider(f) { this.plans.delete(f.id); this.nextPlan = 0; }
   steer(f, world) {
     if (!movable(f)) return;
     const speed = Math.hypot(f.vx, f.vy);

@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {Match, STEP} from '../app.js?v=20261201-discipline-motion';
-import {MOVES} from '../fighter.js?v=20261201-discipline-motion';
-import {reactToThreat} from '../defense.js?v=20261201-discipline-motion';
+import {Match, STEP} from '../app.js?v=20261202-attack-lines';
+import {MOVES} from '../fighter.js?v=20261202-attack-lines';
+import {reactToThreat} from '../defense.js?v=20261202-attack-lines';
 function pair(){
  const w=new Match(12,3),[a,b,c]=w.fighters;
  Object.assign(a,{x:500,y:400,cooldown:0,readyAt:100});Object.assign(b,{x:540,y:400,cooldown:0,readyAt:100,hp:500,maxHp:500});
@@ -20,7 +20,7 @@ test('front guard reduces damage and push, stays grounded, and consumes the cont
 test('rear attacks and grabs bypass guard; critical and dash hits break it',()=>{
  for(const kind of ['rear','Grab','crit','Dash']){
   const {w,a,b}=pair();b.startDefense('guard',a,w);b.defense.elapsed=.08;
-  if(kind==='rear')a.x=580;
+  if(kind==='rear'){a.x=580;a.attack=null;a.cooldown=0;assert.ok(a.startAttack('Punch',b));}
   if(kind==='crit')a.attack.crit=true;
   a.hit(b,w,kind==='Grab'?'Grab':kind==='Dash'?'Dash':'Punch');
   assert.equal(b.defense,null);assert.equal(w.stats.blocks||0,0);
