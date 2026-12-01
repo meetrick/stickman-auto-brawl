@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {Match} from '../app.js?v=20261121-name-teams';
-import {STYLES,STYLE_NAMES} from '../styles.js?v=20261121-name-teams';
-import {computePose} from '../pose.js?v=20261121-name-teams';
-import {momentActorId,selectMoment} from '../impact.js?v=20261121-name-teams';
-import {momentText,setLanguage} from '../i18n.js?v=20261121-name-teams';
+import {Match} from '../app.js?v=20261201-grounded-exchanges';
+import {STYLES,STYLE_NAMES} from '../styles.js?v=20261201-grounded-exchanges';
+import {computePose} from '../pose.js?v=20261201-grounded-exchanges';
+import {momentActorId,selectMoment} from '../impact.js?v=20261201-grounded-exchanges';
+import {momentText,setLanguage} from '../i18n.js?v=20261201-grounded-exchanges';
 
 function setup(style){
  const w=new Match(5,3,{styles:Array(3).fill(style)}),[a,b,c]=w.fighters;

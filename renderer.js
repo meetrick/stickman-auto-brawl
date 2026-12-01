@@ -1,9 +1,9 @@
-import { SpectatorCamera } from './camera.js?v=20261121-name-teams';
-import { clamp } from './random.js?v=20261121-name-teams';
-import { barPoint } from './arena.js?v=20261121-name-teams';
-import { WEAPONS } from './weapons.js?v=20261121-name-teams';
-import { t, eventText } from './i18n.js?v=20261121-name-teams';
-import { MotionDirector, visualPose } from './motion-director.js?v=20261121-name-teams';
+import { SpectatorCamera } from './camera.js?v=20261201-grounded-exchanges';
+import { clamp } from './random.js?v=20261201-grounded-exchanges';
+import { barPoint } from './arena.js?v=20261201-grounded-exchanges';
+import { WEAPONS } from './weapons.js?v=20261201-grounded-exchanges';
+import { t, eventText } from './i18n.js?v=20261201-grounded-exchanges';
+import { MotionDirector } from './motion-director.js?v=20261201-grounded-exchanges';
 const INK = '#292b27';
 export class Renderer {
   constructor(canvas) {
@@ -157,7 +157,7 @@ export class Renderer {
     for (let i = 0; i <= 9; i++) {
       const elapsed = Math.max(0, f.attack.elapsed - window * (1 - i / 9));
       const snapshot = Object.assign(Object.create(Object.getPrototypeOf(f)), f, { attack: { ...f.attack, elapsed } });
-      const pose = visualPose(snapshot);
+      const pose = this.motion.snapshotPose(snapshot);
       const [x, y] = pose.main.tip, angle = pose.weaponAngle;
       outer.push([x + Math.cos(angle) * length, y + Math.sin(angle) * length]);
       inner.push([x + Math.cos(angle) * length * .52, y + Math.sin(angle) * length * .52]);
@@ -174,7 +174,7 @@ export class Renderer {
     const points = [];
     for (let i = 0; i <= 6; i++) {
       const snapshot = Object.assign(Object.create(Object.getPrototypeOf(f)), f, { attack: { ...a, elapsed: Math.max(0, a.elapsed - (a.signature ? .085 : .045) * (1 - i / 6)) } });
-      const pose = visualPose(snapshot);
+      const pose = this.motion.snapshotPose(snapshot);
       points.push(a.name === 'Kick' ? pose.front.tip : a.variant === 1 ? pose.off.tip : pose.main.tip);
     }
     const c = this.ctx; c.save(); c.globalAlpha *= .28;
@@ -240,7 +240,7 @@ export class Renderer {
         const ghost = Object.assign(Object.create(Object.getPrototypeOf(f)), f);
         if (f.attack) ghost.attack = { ...f.attack, elapsed: Math.max(0, f.attack.elapsed - lag) };
         if (dodgeTrail) ghost.defense = { ...f.defense, elapsed: Math.max(0, f.defense.elapsed - lag) };
-        const pose = visualPose(ghost);
+        const pose = this.motion.snapshotPose(ghost);
         c.save(); c.globalAlpha = lag > .06 ? .08 : .18;
         c.translate(f.x - f.vx * lag, sy - f.vy * lag + (hopTrail ? f.vz * lag : 0)); c.scale(scale * f.facing, scale);
         c.translate(...pose.hip); c.rotate(pose.rotation); c.translate(-pose.hip[0], -pose.hip[1]);

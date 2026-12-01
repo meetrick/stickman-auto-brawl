@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Match } from '../app.js?v=20261121-name-teams';
-import { cinematicSample, rigPose } from '../cinematic-rig.js?v=20261121-name-teams';
+import { Match } from '../app.js?v=20261201-grounded-exchanges';
+import { cinematicSample, rigPose } from '../cinematic-rig.js?v=20261201-grounded-exchanges';
 const distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 function attack(style, name, variant = 0) {
   const [f, target] = new Match(12, 2, { styles: [style, style] }).fighters;
@@ -32,8 +32,8 @@ test('taekwondo kicks rechamber after extension while retaining a grounded suppo
 });
 
 // Real contacts, not staged poses, choose the live victim's response.
-import { contactCues } from '../exchange-motion.js?v=20261121-name-teams';
-import { MotionDirector } from '../motion-director.js?v=20261121-name-teams';
+import { contactCues } from '../exchange-motion.js?v=20261201-grounded-exchanges';
+import { MotionDirector } from '../motion-director.js?v=20261201-grounded-exchanges';
 function contact(style, name, guard = false) {
   const w = new Match(12, 2, { styles: [style, 'Boxing'] }), [a, f] = w.fighters;
   Object.assign(a, { x: 500, y: 400 }); Object.assign(f, { x: 550, y: 400, facing: -1 });
@@ -96,4 +96,71 @@ test('observing and rendering real team exchanges cannot change attacks, RNG, KO
   }
   assert.ok(cues > 100); assert.deepEqual(a.fighters, b.fighters); assert.deepEqual(a.stats, b.stats);
   assert.deepEqual(a.teamStandings, b.teamStandings); assert.deepEqual(a.eliminations, b.eliminations); assert.equal(a.rng(), b.rng());
+});
+
+import { alignContact } from '../exchange-motion.js?v=20261201-grounded-exchanges';
+import { visualPose, fighterScale } from '../motion-director.js?v=20261201-grounded-exchanges';
+import { sampleStudyActor } from '../motion-study.js?v=20261201-grounded-exchanges';
+test('near punches meet the opponent instead of passing through their head, without moving support feet', () => {
+  const w = new Match(12, 2, { styles: ['Boxing', 'Taekwondo'] }), [f, target] = w.fighters;
+  Object.assign(f, { x: 500, y: 400, cooldown: 0 }); Object.assign(target, { x: 555, y: 400, facing: -1 });
+  f.startAttack('Punch', target); f.attack.elapsed = f.attack.contactAt;
+  const raw = visualPose(f), targetPose = visualPose(target), before = structuredClone(w.fighters);
+  const director = new MotionDirector(); director.observe(w); const p = director.poseFor(f, .1);
+  const scale = fighterScale(f), ts = fighterScale(target);
+  const hand = [f.x + p.main.tip[0] * scale, f.y + p.main.tip[1] * scale];
+  const head = [target.x + targetPose.head[0] * ts * target.facing, target.y + (targetPose.head[1] + 5) * ts];
+  assert.ok(distance(hand, head) < .01);
+  assert.ok(distance(p.front.tip, raw.front.tip) < 1e-6); assert.ok(distance(p.back.tip, raw.back.tip) < 1e-6);
+  assert.ok(Math.abs(distance(p.shoulder, p.main.joint) - 23) < 1e-6);
+  assert.ok(Math.abs(distance(p.main.joint, p.main.tip) - 23) < 1e-6);
+  assert.deepEqual(structuredClone(w.fighters), before);
+});
+test('contact correction respects reach and depth and cannot lengthen an arm or leg', () => {
+  for (const [style, name] of [['Boxing', 'Punch'], ['Taekwondo', 'Kick']]) {
+    const w = new Match(12, 2, { styles: [style, 'Boxing'] }), [f, target] = w.fighters;
+    Object.assign(f, { x: 500, y: 400, cooldown: 0 }); Object.assign(target, { x: 900, y: 400, facing: -1 });
+    f.startAttack(name, target); f.attack.elapsed = f.attack.contactAt;
+    const raw = visualPose(f), tp = visualPose(target), p = alignContact(f, raw, target, tp, 1, 1);
+    const limb = name === 'Kick' ? 'front' : 'main', root = name === 'Kick' ? p.hip : p.shoulder, size = name === 'Kick' ? 29 : 23;
+    assert.ok(Math.abs(distance(root, p[limb].joint) - size) < 1e-6);
+    assert.ok(Math.abs(distance(p[limb].joint, p[limb].tip) - size) < 1e-6);
+    assert.deepEqual(p.back, raw.back);
+    target.y = 480; assert.equal(alignContact(f, raw, target, tp, 1, 1), raw);
+    target.y = 400; target.hp = 0; assert.equal(alignContact(f, raw, target, tp, 1, 1), raw);
+  }
+});
+test('the study pairs a successful counter and three connected-looking grounded combo beats without scoring', () => {
+  const w = new Match(12, 2, { styles: ['Boxing', 'Taekwondo'] }), before = structuredClone(w.fighters);
+  const beats = [5.44, 9.15, 9.5, 10.2];
+  for (const [i, t] of beats.entries()) {
+    const fighters = w.fighters.map((base, id) => sampleStudyActor(base, id, t + .0001));
+    assert.ok(fighters[0].attack); assert.ok(fighters[1].visualCue);
+    assert.equal(fighters[1].state, 'hit');
+    if (!i) assert.equal(fighters[0].attack.counter, true);
+    else assert.equal(fighters[0].attack.chain, i);
+    const director = new MotionDirector(); director.observe({ fighters, events: [], time: t });
+    for (const f of fighters) { const p = director.poseFor(f, t); assert.ok(p.head.every(Number.isFinite)); assert.equal(f.z, 0); }
+  }
+  assert.deepEqual(structuredClone(w.fighters), before); assert.equal(w.stats.hits, 0);
+});
+test('recorded kick height remains stable when the attacker changes variant after the hit', () => {
+  const w = new Match(12, 2, { styles: ['Taekwondo', 'Boxing'] }), [a, f] = w.fighters;
+  a.cooldown = 0; a.attackVariants.Kick = 1; a.startAttack('Kick', f); w.rng = () => .5; a.hit(f, w, 'Kick');
+  assert.equal(contactCues(w).get(f.id).level, 'head');
+  a.attack = null; w.time = .1; assert.equal(contactCues(w).get(f.id).level, 'head');
+});
+
+test('braking into ready replants a crowded stance without moving the body or sliding a planted foot', () => {
+  const base = new Match(12, 2, { styles: ['Boxing', 'Taekwondo'] }).fighters[0], director = new MotionDirector();
+  let prior = null, unplanted = 0;
+  for (let frame = 0; frame < 3.3 * 120; frame++) {
+    const t = frame / 120, f = sampleStudyActor(base, 0, t), p = director.poseFor(f, t, base), s = fighterScale(f);
+    const feet = [p.front, p.back].map(l => [f.x + l.tip[0] * s, f.y + l.tip[1] * s]);
+    if (t > 2 && t < 2.4 && p.planted.some(value => !value)) unplanted++;
+    if (prior) for (let i = 0; i < 2; i++) if (prior.planted[i] && p.planted[i]) assert.ok(distance(prior.feet[i], feet[i]) < 1e-6);
+    if (t > 3.2) assert.ok(Math.abs(feet[0][0] - feet[1][0]) > 18 * s);
+    prior = { feet, planted: p.planted };
+  }
+  assert.ok(unplanted > 0, 'a repositioned foot must visibly step rather than slide');
 });

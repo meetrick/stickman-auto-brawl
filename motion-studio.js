@@ -1,8 +1,8 @@
-import { Match, STEP } from './app.js?v=20261121-name-teams';
-import { Renderer } from './renderer.js?v=20261121-name-teams';
-import { loadPreferences } from './settings.js?v=20261121-name-teams';
-import { MotionDirector, fighterScale } from './motion-director.js?v=20261121-name-teams';
-import { sampleStudyActor, studyPhase, STUDY_DURATION, STUDY_MARKS } from './motion-study.js?v=20261121-name-teams';
+import { Match, STEP } from './app.js?v=20261201-grounded-exchanges';
+import { Renderer } from './renderer.js?v=20261201-grounded-exchanges';
+import { loadPreferences } from './settings.js?v=20261201-grounded-exchanges';
+import { MotionDirector, fighterScale } from './motion-director.js?v=20261201-grounded-exchanges';
+import { sampleStudyActor, studyPhase, STUDY_DURATION, STUDY_MARKS } from './motion-study.js?v=20261201-grounded-exchanges';
 
 const $ = s => document.querySelector(s), canvas = $('canvas'), renderer = new Renderer(canvas), ctx = renderer.ctx;
 let storage; try { storage = localStorage; } catch { /* Embedded browser. */ }
@@ -15,6 +15,7 @@ const words = {
   liveNote: ['Real combat simulation. Hits, defense and results follow the game rules.', '실제 전투입니다. 타격·방어·결과는 게임 규칙을 따릅니다.'],
   run: ['Run in', '달려서 진입'], ready: ['Brake & ready', '멈추고 대련 자세'], exchange: ['Grounded exchange', '지상 공방'],
   reset: ['Reset & guard', '물러서서 가드'], jab: ['Jab & slip', '잽과 회피'], kick: ['Side kick', '옆차기'], hook: ['Hook & guard', '훅과 방어'], reaction: ['Hit reaction', '피격 반응'],
+  counter: ['Slip & counter', '회피 후 반격'], combo: ['Jab · cross · uppercut', '잽 · 스트레이트 · 어퍼컷'],
   pause: ['Pause', '일시정지'], resume: ['Play', '재생'], restart: ['Restart', '처음부터'], effects: ['Effects', '효과'],
   boxing: ['BOXING', '복싱'], taekwondo: ['TAEKWONDO', '태권도'], bout: ['Live bout', '실제 대련'], ended: ['Round over', '대련 종료'],
 };
@@ -45,8 +46,8 @@ function draw() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = '#eeeadd'; ctx.fillRect(0, 0, rect.width, rect.height);
   const floor = rect.height * .79;
   ctx.strokeStyle = '#c4c9b5'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, floor + 2); ctx.lineTo(rect.width, floor + 2); ctx.stroke();
-  if (mode === 'live') director.observe(world);
   const fighters = mode === 'study' ? actors.map((f, i) => sampleStudyActor(f, i, time)) : world.fighters;
+  director.observe(mode === 'study' ? { fighters, events: [], time } : world);
   const extent = mode === 'study' ? time < 2 ? 440 - 140 * time / 2 : 300 : Math.max(300, Math.abs(fighters[0].x - fighters[1].x) + 150);
   const centerY = (fighters[0].y + fighters[1].y) / 2;
   const scale = Math.min(2.2, rect.width / extent, rect.height / (220 + Math.abs(fighters[0].y - fighters[1].y)));

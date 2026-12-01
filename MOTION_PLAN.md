@@ -47,7 +47,11 @@ animation data or named character moves are imported.
    chambered body/high kicks while retaining the existing contact times.
 2. [x] Drive distinct head/body recoil, guard compression and defensive
    recovery from actual combat events. Keep visual state renderer-owned.
-3. [ ] Align the effects-free study's exchanges and counter beats with the
+3. [x] Align the effects-free study's exchanges and counter beats with the
    authored tracks; apply the layer in both live bouts and normal crowds.
-4. [ ] Check complete motion cycles, rendering isolation, inert KOs, team
-   behavior and the 24-fighter cost; commit each chunk and publish via PR.
+4. [x] Check complete motion cycles, rendering isolation, inert KOs, team
+   behavior and 24-fighter Canvas integration; commit each chunk.
+
+Release through a PR with the shared module/style versions refreshed.
+Browser playback and physical-device performance still need interactive review;
+validated Canvas commands and a native pose preview do not substitute for it.

@@ -1,10 +1,10 @@
-import { clamp, range } from './random.js?v=20261121-name-teams';
-import { WEAPONS } from './weapons.js?v=20261121-name-teams';
-import { STYLE_NAMES, styleProfile } from './styles.js?v=20261121-name-teams';
-import { beginDefense, updateDefense, reactToThreat, defenseContact } from './defense.js?v=20261121-name-teams';
-import { PERSONALITIES, chooseOpponent, retreatGoal, planBehavior } from './brain.js?v=20261121-name-teams';
-export { PERSONALITIES } from './brain.js?v=20261121-name-teams';
-import { areEnemies } from './teams.js?v=20261121-name-teams';
+import { clamp, range } from './random.js?v=20261201-grounded-exchanges';
+import { WEAPONS } from './weapons.js?v=20261201-grounded-exchanges';
+import { STYLE_NAMES, styleProfile } from './styles.js?v=20261201-grounded-exchanges';
+import { beginDefense, updateDefense, reactToThreat, defenseContact } from './defense.js?v=20261201-grounded-exchanges';
+import { PERSONALITIES, chooseOpponent, retreatGoal, planBehavior } from './brain.js?v=20261201-grounded-exchanges';
+export { PERSONALITIES } from './brain.js?v=20261201-grounded-exchanges';
+import { areEnemies } from './teams.js?v=20261201-grounded-exchanges';
 
 export const MOVES = Object.freeze({
   Punch: { damage: 6, knockback: 65, lift: 0, reach: 65, engage: 70, windup: .10, activeEnd: .17, duration: .28 },
@@ -126,7 +126,7 @@ export class Fighter {
     if (signature) world.stats.signatures = (world.stats.signatures || 0) + 1;
     const chain = defense?.guard ? 0 : this.attack?.chain || 1;
     if (chain > 1) world.stats.comboHits = (world.stats.comboHits || 0) + 1;
-    world.emit('hit', target, { text: crit ? 'CRIT!' : signature || text, signature, chain, finisher: Boolean(this.attack?.finisher), counter: Boolean(this.attack?.counter), blocked: Boolean(defense?.guard), move: name, weapon: this.weapon, style: this.style, source: this.id, crit }); return true;
+    world.emit('hit', target, { text: crit ? 'CRIT!' : signature || text, signature, chain, finisher: Boolean(this.attack?.finisher), counter: Boolean(this.attack?.counter), blocked: Boolean(defense?.guard), variant: this.attack?.name === name ? this.attack.variant : 0, move: name, weapon: this.weapon, style: this.style, source: this.id, crit }); return true;
   }
   moveToward(goal, world, hurry = false) {
     const waypoint = world.arena?.waypoint(this, goal, world) || goal;

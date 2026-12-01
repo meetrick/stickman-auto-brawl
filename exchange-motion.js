@@ -4,15 +4,19 @@ const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 const shape = (base, changes) => Object.assign([...base], changes);
 const impact = age => age < .025 ? .45 + .55 * Math.sin(clamp(age / .025, 0, 1) * Math.PI / 2)
   : Math.max(0, 1 - (age - .025) / .155) ** 1.5;
+export const contactLevel = attack => attack?.name === 'Dash' ? 'body' : attack?.name === 'Kick'
+  ? attack.style === 'Ninja' ? 'low' : attack.style === 'Kickboxing' || attack.style === 'Taekwondo' && !attack.signature && attack.variant !== 1 ? 'body' : 'head' : 'head';
 
 export function contactCues(world) {
   const cues = new Map();
   for (const e of world.events) {
     const age = world.time - e.time;
     if (age < 0 || age > .24 || cues.has(e.fighter) || !['hit', 'block', 'dodge', 'guardBreak'].includes(e.type)) continue;
+    const level = contactLevel({ name: e.move, style: e.style, signature: e.signature,
+      variant: e.variant });
     const kind = e.type === 'hit' ? e.blocked ? 'block' : e.move === 'Uppercut' ? 'uppercut'
-      : e.move === 'Dash' || e.move === 'Kick' && e.style === 'Kickboxing' ? 'body' : 'head' : e.type;
-    cues.set(e.fighter, { kind, age, beat: `${e.time}:${e.type}:${e.source}`, strong: Boolean(e.crit || e.signature) });
+      : level === 'body' ? 'body' : 'head' : e.type;
+    cues.set(e.fighter, { kind, level, age, beat: `${e.time}:${e.type}:${e.source}`, strong: Boolean(e.crit || e.signature) });
   }
   return cues;
 }
@@ -51,6 +55,9 @@ export function defenseRig(f, ready, cue) {
   const enter = clamp(phase / .12, 0, 1), leave = clamp((1 - phase) / .3, 0, 1);
   const weight = Math.min(enter, leave), smooth = weight * weight * (3 - 2 * weight);
   const target = shape(ready, (d.kind === 'guard' ? GUARDS : SLIPS)[f.style]);
+  if (d.kind === 'guard' && (cue?.level || d.level) === 'body') {
+    target[1] += 3; target[5] = .65; target[6] = 1.9; target[7] = 1.4; target[8] = 1.65;
+  }
   let r = mix(ready, target, smooth);
   if (d.kind === 'guard' && cue?.kind === 'block') {
     const force = impact(cue.age);
@@ -64,4 +71,38 @@ export function defenseRig(f, ready, cue) {
     r[5] += gather * .12; r[7] += gather * .12;
   }
   return { rig: r, contacts: [true, true], clip: d.kind, beat: cue?.kind === 'block' ? cue.beat : undefined };
+}
+
+function reach(root, tip, originalJoint, length) {
+  const dx = tip[0] - root[0], dy = tip[1] - root[1], distance = clamp(Math.hypot(dx, dy), .01, length * 2 - .001);
+  const angle = Math.atan2(dy, dx), bend = Math.acos(distance / (2 * length));
+  const candidates = [-1, 1].map(sign => [root[0] + Math.cos(angle + sign * bend) * length, root[1] + Math.sin(angle + sign * bend) * length]);
+  const near = p => Math.hypot(p[0] - originalJoint[0], p[1] - originalJoint[1]);
+  return { joint: near(candidates[0]) <= near(candidates[1]) ? candidates[0] : candidates[1],
+    tip: [root[0] + Math.cos(angle) * distance, root[1] + Math.sin(angle) * distance] };
+}
+
+// Aim only the striking limb. Never move the body, support foot or collision box.
+export function alignContact(f, p, target, targetPose, scale, targetScale) {
+  const a = f.attack;
+  if (!a || !['Punch', 'Uppercut', 'Kick'].includes(a.name) || !target?.alive || target.z > 1
+    || Math.abs(target.y - f.y) > 36 || f.z > 1) return p;
+  const contact = a.contactAt;
+  if (!(contact > 0)) return p;
+  const turning = a.name === 'Kick' && (a.signature || a.variant === 1);
+  const start = turning ? .88 : .62;
+  const ramp = clamp((a.elapsed / contact - start) / (1 - start), 0, 1);
+  const weight = ramp * ramp * (3 - 2 * ramp) * clamp((contact + .09 - a.elapsed) / .09, 0, 1);
+  if (!weight) return p;
+  const level = contactLevel({ ...a, style: f.style });
+  let aim = level === 'low' ? targetPose.front.joint : level === 'body'
+    ? mix(targetPose.hip, targetPose.shoulder, .55) : [targetPose.head[0], targetPose.head[1] + 5];
+  if (target.defense?.kind === 'guard') {
+    aim = mix(targetPose.main.joint, targetPose.main.tip, level === 'body' ? .25 : .65);
+  }
+  const goal = [(target.x + aim[0] * targetScale * target.facing - f.x) / (scale * f.facing),
+    (target.y - target.z + aim[1] * targetScale - f.y + f.z) / scale];
+  const limb = a.name === 'Kick' ? 'front' : a.name === 'Punch' && a.variant === 1 ? 'off' : 'main';
+  const root = limb === 'front' ? p.hip : p.shoulder, length = limb === 'front' ? 29 : 23;
+  return { ...p, [limb]: reach(root, mix(p[limb].tip, goal, weight), p[limb].joint, length) };
 }
