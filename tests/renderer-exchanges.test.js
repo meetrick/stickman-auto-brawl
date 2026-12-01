@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Match } from '../app.js?v=20261201-grounded-exchanges';
-import { Renderer } from '../renderer.js?v=20261201-grounded-exchanges';
+import { Match } from '../app.js?v=20261201-discipline-motion';
+import { Renderer } from '../renderer.js?v=20261201-discipline-motion';
 
 test('the actual Canvas renderer handles 24-fighter team exchanges, trails, reduced motion and mobile aspect ratios', () => {
   const originals = { matchMedia: globalThis.matchMedia, ResizeObserver: globalThis.ResizeObserver, devicePixelRatio: globalThis.devicePixelRatio };

@@ -5,7 +5,8 @@ const shape = (base, changes) => Object.assign([...base], changes);
 const impact = age => age < .025 ? .45 + .55 * Math.sin(clamp(age / .025, 0, 1) * Math.PI / 2)
   : Math.max(0, 1 - (age - .025) / .155) ** 1.5;
 export const contactLevel = attack => attack?.name === 'Dash' ? 'body' : attack?.name === 'Kick'
-  ? attack.style === 'Ninja' ? 'low' : attack.style === 'Kickboxing' || attack.style === 'Taekwondo' && !attack.signature && attack.variant !== 1 ? 'body' : 'head' : 'head';
+  ? attack.style === 'Ninja' ? 'low' : attack.style === 'Kickboxing' || attack.style === 'Taekwondo' && !attack.signature && attack.variant !== 1 ? 'body' : 'head'
+    : attack?.name === 'Punch' && attack.style === 'Ninja' ? 'body' : 'head';
 
 export function contactCues(world) {
   const cues = new Map();
@@ -15,7 +16,7 @@ export function contactCues(world) {
     const level = contactLevel({ name: e.move, style: e.style, signature: e.signature,
       variant: e.variant });
     const kind = e.type === 'hit' ? e.blocked ? 'block' : e.move === 'Uppercut' ? 'uppercut'
-      : level === 'body' ? 'body' : 'head' : e.type;
+      : level === 'body' ? 'body' : level === 'low' ? 'low' : 'head' : e.type;
     cues.set(e.fighter, { kind, level, age, beat: `${e.time}:${e.type}:${e.source}`, strong: Boolean(e.crit || e.signature) });
   }
   return cues;
@@ -23,7 +24,7 @@ export function contactCues(world) {
 
 export function hitRig(f, ready, cue) {
   const age = cue?.age ?? Math.max(0, .16 - f.stun), weight = impact(age);
-  const side = f.hitSide || -1, body = cue?.kind === 'body', upper = cue?.kind === 'uppercut';
+  const side = f.hitSide || -1, body = cue?.kind === 'body', upper = cue?.kind === 'uppercut', low = cue?.kind === 'low';
   const r = [...ready], strength = weight * (cue?.strong ? 1.12 : 1);
   r[0] += side * strength * (body ? 3 : 6);
   r[1] += strength * (body ? 10 : upper ? -2 : 5);
@@ -32,6 +33,7 @@ export function hitRig(f, ready, cue) {
   r[4] = (body ? -side * .55 : side * (upper ? 1.05 : .7)) * strength;
   r[5] += strength * (body ? .3 : -.3); r[6] -= strength * .4;
   r[7] += strength * .2; r[8] -= strength * (body ? .25 : .5);
+  if (low) { r[0] = side * 2 * strength; r[1] = ready[1] + 13 * strength; r[2] = side * .12 * strength; r[3] = -side * .25 * strength; r[4] = side * .1 * strength; }
   return { rig: r, contacts: [true, true], clip: 'hit', beat: cue?.beat, reaction: cue?.kind || 'head' };
 }
 
@@ -58,6 +60,8 @@ export function defenseRig(f, ready, cue) {
   if (d.kind === 'guard' && (cue?.level || d.level) === 'body') {
     target[1] += 3; target[5] = .65; target[6] = 1.9; target[7] = 1.4; target[8] = 1.65;
   }
+  const lowCheck = d.kind === 'guard' && (cue?.level || d.level) === 'low';
+  if (lowCheck) { target[1] += 3; target[9] = 1.6; target[10] = -1.8; }
   let r = mix(ready, target, smooth);
   if (d.kind === 'guard' && cue?.kind === 'block') {
     const force = impact(cue.age);
@@ -70,10 +74,10 @@ export function defenseRig(f, ready, cue) {
     r[2] -= gather * .12; r[3] -= gather * .2;
     r[5] += gather * .12; r[7] += gather * .12;
   }
-  return { rig: r, contacts: [true, true], clip: d.kind, beat: cue?.kind === 'block' ? cue.beat : undefined };
+  return { rig: r, contacts: [!(lowCheck && smooth > .35), true], clip: d.kind, beat: cue?.kind === 'block' ? cue.beat : undefined };
 }
 
-function reach(root, tip, originalJoint, length) {
+export function reachLimb(root, tip, originalJoint, length) {
   const dx = tip[0] - root[0], dy = tip[1] - root[1], distance = clamp(Math.hypot(dx, dy), .01, length * 2 - .001);
   const angle = Math.atan2(dy, dx), bend = Math.acos(distance / (2 * length));
   const candidates = [-1, 1].map(sign => [root[0] + Math.cos(angle + sign * bend) * length, root[1] + Math.sin(angle + sign * bend) * length]);
@@ -97,12 +101,12 @@ export function alignContact(f, p, target, targetPose, scale, targetScale) {
   const level = contactLevel({ ...a, style: f.style });
   let aim = level === 'low' ? targetPose.front.joint : level === 'body'
     ? mix(targetPose.hip, targetPose.shoulder, .55) : [targetPose.head[0], targetPose.head[1] + 5];
-  if (target.defense?.kind === 'guard') {
+  if (target.defense?.kind === 'guard' && level !== 'low') {
     aim = mix(targetPose.main.joint, targetPose.main.tip, level === 'body' ? .25 : .65);
   }
   const goal = [(target.x + aim[0] * targetScale * target.facing - f.x) / (scale * f.facing),
     (target.y - target.z + aim[1] * targetScale - f.y + f.z) / scale];
   const limb = a.name === 'Kick' ? 'front' : a.name === 'Punch' && a.variant === 1 ? 'off' : 'main';
   const root = limb === 'front' ? p.hip : p.shoulder, length = limb === 'front' ? 29 : 23;
-  return { ...p, [limb]: reach(root, mix(p[limb].tip, goal, weight), p[limb].joint, length) };
+  return { ...p, [limb]: reachLimb(root, mix(p[limb].tip, goal, weight), p[limb].joint, length) };
 }

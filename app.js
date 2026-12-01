@@ -1,13 +1,13 @@
-import { Fighter } from './fighter.js?v=20261201-grounded-exchanges';
-import { seededRandom } from './random.js?v=20261201-grounded-exchanges';
-import { resolveDominoes } from './collisions.js?v=20261201-grounded-exchanges';
-import { HazardManager } from './hazards.js?v=20261201-grounded-exchanges';
-import { Arena } from './arena.js?v=20261201-grounded-exchanges';
-import { normalizeCount, normalizeName } from './settings.js?v=20261201-grounded-exchanges';
-import { normalizeStyle } from './styles.js?v=20261201-grounded-exchanges';
-import { CrowdNavigation } from './navigation.js?v=20261201-grounded-exchanges';
-import { normalizePersonality } from './brain.js?v=20261201-grounded-exchanges';
-import { buildTeams } from './teams.js?v=20261201-grounded-exchanges';
+import { Fighter } from './fighter.js?v=20261201-discipline-motion';
+import { seededRandom } from './random.js?v=20261201-discipline-motion';
+import { resolveDominoes } from './collisions.js?v=20261201-discipline-motion';
+import { HazardManager } from './hazards.js?v=20261201-discipline-motion';
+import { Arena } from './arena.js?v=20261201-discipline-motion';
+import { normalizeCount, normalizeName } from './settings.js?v=20261201-discipline-motion';
+import { normalizeStyle } from './styles.js?v=20261201-discipline-motion';
+import { CrowdNavigation } from './navigation.js?v=20261201-discipline-motion';
+import { normalizePersonality } from './brain.js?v=20261201-discipline-motion';
+import { buildTeams } from './teams.js?v=20261201-discipline-motion';
 
 export const STEP = 1 / 120;
 export class Match {

@@ -1,24 +1,25 @@
-import { contactCues, contactLevel, alignContact } from './exchange-motion.js?v=20261201-grounded-exchanges';
-import { cinematicSample, rigPose, contactLeg } from './cinematic-rig.js?v=20261201-grounded-exchanges';
-import { computePose, projectPose, attackTurn } from './pose.js?v=20261201-grounded-exchanges';
+import { contactCues, contactLevel, alignContact } from './exchange-motion.js?v=20261201-discipline-motion';
+import { cinematicSample, rigPose, contactLeg } from './cinematic-rig.js?v=20261201-discipline-motion';
+import { computePose, projectPose, attackTurn } from './pose.js?v=20261201-discipline-motion';
+import { judoTurn, judoHeldPose, alignJudoGrip } from './grappling-motion.js?v=20261201-discipline-motion';
 
 export const fighterScale = f => .83 + (f.y - 245) / 335 * .23;
 const projectRig = (f, rig, contacts) => {
   const turn = attackTurn(f);
   // The new rig already authors shoulder loading and extension. Applying the
   // old torso squash as well would shorten a fully extended jab a second time.
-  return projectPose({ ...rigPose(rig, contacts), yaw: turn.yaw, torsoYaw: 0 });
+  return projectPose({ ...rigPose(rig, contacts), yaw: f.style === 'Judo' && f.attack?.name === 'Grab' ? judoTurn(f) : turn.yaw, torsoYaw: 0 });
 };
 export function visualPose(f) {
   const sample = cinematicSample(f);
-  if (!sample) return projectPose(computePose(f));
+  if (!sample) return judoHeldPose(f, projectPose(computePose(f)));
   return projectRig(f, sample.rig, sample.contacts);
 }
 
 // Renderer-owned state only: never writes to a Fighter or consumes world RNG.
 export class MotionDirector {
   constructor() { this.reset(); }
-  reset() { this.states = new WeakMap(); this.cues = new Map(); this.targets = new Map(); }
+  reset() { this.states = new WeakMap(); this.holds = new WeakMap(); this.cues = new Map(); this.targets = new Map(); }
   observe(world) {
     this.cues = contactCues(world); this.targets = new Map(world.fighters.map(f => [f.id, f]));
     for (const f of world.fighters) {
@@ -28,6 +29,10 @@ export class MotionDirector {
     }
   }
   contactPose(f, p) {
+    if (f.style === 'Judo' && f.attack?.name === 'Grab') {
+      const target = this.targets.get(f.holdingId);
+      return target ? alignJudoGrip(f, p, target, visualPose(target), fighterScale(f), fighterScale(target)) : p;
+    }
     if (!['Punch', 'Uppercut', 'Kick'].includes(f.attack?.name)) return p;
     const target = this.targets.get(f.attack?.targetId);
     if (!target?.alive) return p;
@@ -38,7 +43,16 @@ export class MotionDirector {
   snapshotPose(f) { return this.contactPose(f, visualPose(f)); }
   poseFor(f, time, identity = f) {
     const sample = cinematicSample(f, this.cues.get(f.id) || f.visualCue);
-    if (!sample) { this.states.delete(identity); return projectPose(computePose(f)); }
+    if (!sample) {
+      this.states.delete(identity);
+      const p = visualPose(f), held = this.holds.get(identity);
+      if (p.clip === 'heldJudo') this.holds.set(identity, { time, rotation: p.rotation });
+      else if (held && f.alive && f.z > 1 && time >= held.time && time - held.time < .12)
+        p.rotation = held.rotation + (p.rotation - held.rotation) * (time - held.time) / .12;
+      else this.holds.delete(identity);
+      return p;
+    }
+    this.holds.delete(identity);
     let state = this.states.get(identity);
     if (!state || time < state.time || time - state.time > .25 || state.facing !== f.facing) {
       state = { key: '', current: sample.rig, from: sample.rig, entered: time, time,

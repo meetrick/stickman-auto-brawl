@@ -1,9 +1,9 @@
-import { SpectatorCamera } from './camera.js?v=20261201-grounded-exchanges';
-import { clamp } from './random.js?v=20261201-grounded-exchanges';
-import { barPoint } from './arena.js?v=20261201-grounded-exchanges';
-import { WEAPONS } from './weapons.js?v=20261201-grounded-exchanges';
-import { t, eventText } from './i18n.js?v=20261201-grounded-exchanges';
-import { MotionDirector } from './motion-director.js?v=20261201-grounded-exchanges';
+import { SpectatorCamera } from './camera.js?v=20261201-discipline-motion';
+import { clamp } from './random.js?v=20261201-discipline-motion';
+import { barPoint } from './arena.js?v=20261201-discipline-motion';
+import { WEAPONS } from './weapons.js?v=20261201-discipline-motion';
+import { t, eventText } from './i18n.js?v=20261201-discipline-motion';
+import { MotionDirector } from './motion-director.js?v=20261201-discipline-motion';
 const INK = '#292b27';
 export class Renderer {
   constructor(canvas) {
