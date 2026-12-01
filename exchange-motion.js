@@ -1,3 +1,4 @@
+import { floorProjection, strikeContains } from './combat-line.js?v=20261201-discipline-motion';
 // Renderer-only responses to recorded contacts. No anticipation of RNG outcomes.
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
@@ -90,7 +91,10 @@ export function reachLimb(root, tip, originalJoint, length) {
 export function alignContact(f, p, target, targetPose, scale, targetScale) {
   const a = f.attack;
   if (!a || !['Punch', 'Uppercut', 'Kick'].includes(a.name) || !target?.alive || target.z > 1
-    || Math.abs(target.y - f.y) > 36 || f.z > 1) return p;
+    || (!a.line && Math.abs(target.y - f.y) > 36) || f.z > 1) return p;
+  if (a.line && (a.resolved && !a.contactPoint || !a.contactPoint && (!strikeContains(f, target)
+    || target.defense?.kind === 'dodge' && target.defense.elapsed <= .16))) return p;
+  const floor = a.line ? floorProjection(f, a.contactPoint || target) : target;
   const contact = a.contactAt;
   if (!(contact > 0)) return p;
   const turning = a.name === 'Kick' && (a.signature || a.variant === 1);
@@ -104,8 +108,8 @@ export function alignContact(f, p, target, targetPose, scale, targetScale) {
   if (target.defense?.kind === 'guard' && level !== 'low') {
     aim = mix(targetPose.main.joint, targetPose.main.tip, level === 'body' ? .25 : .65);
   }
-  const goal = [(target.x + aim[0] * targetScale * target.facing - f.x) / (scale * f.facing),
-    (target.y - target.z + aim[1] * targetScale - f.y + f.z) / scale];
+  const goal = [(floor.x + aim[0] * targetScale * target.facing - f.x) / (scale * f.facing),
+    (floor.y - (a.contactPoint?.z ?? target.z) + aim[1] * targetScale - f.y + f.z) / scale];
   const limb = a.name === 'Kick' ? 'front' : a.name === 'Punch' && a.variant === 1 ? 'off' : 'main';
   const root = limb === 'front' ? p.hip : p.shoulder, length = limb === 'front' ? 29 : 23;
   return { ...p, [limb]: reachLimb(root, mix(p[limb].tip, goal, weight), p[limb].joint, length) };

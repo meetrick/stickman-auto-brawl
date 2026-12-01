@@ -34,7 +34,7 @@ export class MotionDirector {
       return target ? alignJudoGrip(f, p, target, visualPose(target), fighterScale(f), fighterScale(target)) : p;
     }
     if (!['Punch', 'Uppercut', 'Kick'].includes(f.attack?.name)) return p;
-    const target = this.targets.get(f.attack?.targetId);
+    const target = this.targets.get(f.attack?.contactPoint?.targetId ?? f.attack?.targetId);
     if (!target?.alive) return p;
     const sample = cinematicSample(target, this.cues.get(target.id) || target.visualCue);
     if (!sample) return p;
