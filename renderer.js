@@ -252,7 +252,7 @@ export class Renderer {
       c.save(); c.globalAlpha = .22; c.strokeStyle = f.color; c.lineWidth = 2;
       c.beginPath(); c.ellipse(0, 0, 22 + f.attack.elapsed * 30, 7, 0, 0, Math.PI * 2); c.stroke(); c.restore();
     }
-    if (!f.alive && f.z === 0) c.translate(0, 37);
+    if (!f.alive && f.z === 0 && !p.corpse) c.translate(0, 37);
     c.translate(...p.hip); c.rotate(p.rotation); c.translate(-p.hip[0], -p.hip[1]);
     this.weaponTrail(f);
     this.strikeTrail(f);
