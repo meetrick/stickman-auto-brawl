@@ -134,10 +134,7 @@ details[open] > summary .chevron { transform: rotate(180deg); }
 .fighter-numbers > span { display: block; font: 9px monospace; color: var(--muted); margin-top: 6px; }
 .fighter-card.out { opacity: .5; }
 .roster-note { font-size: 10px; color: var(--muted); line-height: 1.7; margin: 13px 0; }
-.below { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 24px; margin-top: 24px; }
-.field-guide h2 { margin: 0 0 10px; font: italic 23px Georgia, serif; color: var(--green); }
-.field-guide p { color: var(--muted); font-size: 12px; line-height: 1.8; margin: 0 0 6px; }
-.field-guide > span { font-size: 11px; color: var(--muted); }
+.below { margin-top: 24px; }
 .item-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 3px; }
 .item-dot.green { background: #5a936d; margin-left: 10px; }
 .item-dot.red { background: #bd4a3a; }
@@ -194,10 +191,6 @@ footer { display: flex; justify-content: space-between; gap: 20px; border-top: 1
   .roster-panel { margin-top: 10px; }
   .section-label { min-height: 52px; }
   .below { margin-top: 6px; }
-  .field-guide { padding: 14px 0 18px; border-bottom: 1px solid var(--line); }
-  .field-guide h2 { display: none; }
-  .field-guide p { font-size: 12px; margin-bottom: 3px; }
-  .field-guide > span { font-size: 11px; }
   .event-panel { margin-top: 4px; }
   footer { margin-top: 14px; padding: 16px 0; font-size: 8px; line-height: 1.7; }
   footer > span:last-child { display: none; }

@@ -86,7 +86,6 @@ export function boot() {
         return `<li><time>${e.time.toFixed(1)}s</time><span>${escapeHTML(subject)} <b>${escapeHTML(eventText(e))}</b></span></li>`;
       }).join('') || `<li class="quiet">${t('quiet')}</li>`;
     }
-    text($('#map-info'), match.arena ? t('map', { name: t(match.arena.name), bars: match.arena.bars.length }) : t('openCourt'));
     text($('#status'), t(match.finished ? 'roundOver' : paused ? 'paused' : 'live'));
     text($('#pause'), t(paused ? 'resume' : 'pause')); $('#pause').disabled = match.finished;
     text($('#speed'), t('speed', { speed })); $('#speed').setAttribute('aria-label', t('speedLabel', { speed }));
