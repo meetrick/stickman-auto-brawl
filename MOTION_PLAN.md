@@ -60,7 +60,7 @@ validated Canvas commands and a native pose preview do not substitute for it.
 
 1. [x] Ninja: low alternating palms, rising palm, rotating sweep and a low
    driving rush; low-contact victim knee compression.
-2. [ ] Judo: two-hand entry, pull/hip loading and paired held-body motion,
+2. [x] Judo: two-hand entry, pull/hip loading and paired held-body motion,
    with clear miss/interruption/release behavior.
 3. [ ] Kickboxing: its own guarded punches, hip-driven body kick and heel
    follow-through rather than reusing Boxing's punch clips.

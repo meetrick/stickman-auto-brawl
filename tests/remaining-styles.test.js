@@ -32,3 +32,38 @@ test('low sweeps buckle the standing victim instead of producing the head-hit si
   assert.equal(target.z,0);assert.equal(target.vz,0);assert.ok(s.contacts.every(Boolean));
   assert.ok(Math.abs(p.front.tip[1])<1e-6&&Math.abs(p.back.tip[1])<1e-6);
 });
+
+import { MotionDirector, visualPose } from '../motion-director.js?v=20261201-grounded-exchanges';
+import { judoTurn } from '../grappling-motion.js?v=20261201-grounded-exchanges';
+test('a real Judo hold pairs a turning grounded holder with a tucking victim and releases cleanly',()=>{
+  const {w,f,target}=attack('Judo','Grab'),director=new MotionDirector();f.readyAt=100;w.rng=()=>.5;
+  let holds=0, low=false, turned=false, prior=null, sawRelease=false;
+  for(let tick=0;tick<110;tick++){
+    w.update();const before=structuredClone(w.fighters);director.observe(w);
+    const p=director.poseFor(f,w.time),tp=director.poseFor(target,w.time);
+    if(target.heldBy===f.id){
+      holds++;assert.equal(f.z,0);assert.equal(tp.clip,'heldJudo');
+      assert.ok(Math.abs(dist(p.shoulder,p.main.joint)-23)<1e-6);assert.ok(Math.abs(dist(p.main.joint,p.main.tip)-23)<1e-6);
+      assert.ok(Math.abs(dist(tp.hip,tp.front.joint)-29)<1e-6);assert.ok(Math.abs(dist(tp.front.joint,tp.front.tip)-29)<1e-6);
+      low ||= p.hip[1]>-33;turned ||= judoTurn(f)>2;prior=tp;
+    } else if(prior&&!sawRelease){
+      sawRelease=true;assert.ok(target.z>1);assert.ok(Math.abs(tp.rotation-prior.rotation)<.5);
+    }
+    assert.deepEqual(structuredClone(w.fighters),before);
+  }
+  assert.ok(holds>20&&low&&turned&&sawRelease);assert.equal(f.holdingId,null);assert.equal(target.heldBy,null);
+  assert.equal(w.stats.hits,1);
+});
+test('failed and interrupted Judo grabs cannot retain a fake grip or throw turn',()=>{
+  const {w,f,target}=attack('Judo','Grab');f.readyAt=100;target.x=1000;
+  for(let i=0;i<30;i++)w.update();
+  assert.equal(cinematicSample(f).clip,'gripMiss');assert.equal(judoTurn(f),0);assert.equal(target.heldBy,null);
+  f.receiveHit(1,50,0,0);assert.equal(f.attack,null);assert.equal(judoTurn(f),0);
+});
+test('a KO immediately drops grappling presentation state and remains inert',()=>{
+  const {w,f,target}=attack('Judo','Grab'),d=new MotionDirector();f.readyAt=100;
+  while(target.heldBy==null&&w.time<.4)w.update();d.observe(w);d.poseFor(target,w.time);
+  target.receiveHit(999,0,0,0);target.settleDeath(w);
+  const p=d.poseFor(target,w.time+.01);assert.deepEqual(d.poseFor(target,w.time+10),p);assert.equal(target.z,0);
+  assert.equal(visualPose(target).clip,undefined);
+});

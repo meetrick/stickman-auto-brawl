@@ -75,7 +75,7 @@ export function defenseRig(f, ready, cue) {
   return { rig: r, contacts: [true, true], clip: d.kind, beat: cue?.kind === 'block' ? cue.beat : undefined };
 }
 
-function reach(root, tip, originalJoint, length) {
+export function reachLimb(root, tip, originalJoint, length) {
   const dx = tip[0] - root[0], dy = tip[1] - root[1], distance = clamp(Math.hypot(dx, dy), .01, length * 2 - .001);
   const angle = Math.atan2(dy, dx), bend = Math.acos(distance / (2 * length));
   const candidates = [-1, 1].map(sign => [root[0] + Math.cos(angle + sign * bend) * length, root[1] + Math.sin(angle + sign * bend) * length]);
@@ -106,5 +106,5 @@ export function alignContact(f, p, target, targetPose, scale, targetScale) {
     (target.y - target.z + aim[1] * targetScale - f.y + f.z) / scale];
   const limb = a.name === 'Kick' ? 'front' : a.name === 'Punch' && a.variant === 1 ? 'off' : 'main';
   const root = limb === 'front' ? p.hip : p.shoulder, length = limb === 'front' ? 29 : 23;
-  return { ...p, [limb]: reach(root, mix(p[limb].tip, goal, weight), p[limb].joint, length) };
+  return { ...p, [limb]: reachLimb(root, mix(p[limb].tip, goal, weight), p[limb].joint, length) };
 }
