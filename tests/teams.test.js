@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Match, STEP } from '../app.js?v=20261121-name-teams';
-import { MOVES } from '../fighter.js?v=20261121-name-teams';
-import { chooseOpponent } from '../brain.js?v=20261121-name-teams';
-import { areEnemies } from '../teams.js?v=20261121-name-teams';
-import { resolveDominoes } from '../collisions.js?v=20261121-name-teams';
+import { Match, STEP } from '../app.js?v=20261201-grounded-exchanges';
+import { MOVES } from '../fighter.js?v=20261201-grounded-exchanges';
+import { chooseOpponent } from '../brain.js?v=20261201-grounded-exchanges';
+import { areEnemies } from '../teams.js?v=20261201-grounded-exchanges';
+import { resolveDominoes } from '../collisions.js?v=20261201-grounded-exchanges';
 
 function quiet(names = ['민수', '민수', 'Alex', 'alex']) {
   const w = new Match(12, names.length, { names });

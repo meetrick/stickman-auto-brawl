@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Match } from '../app.js?v=20261121-name-teams';
-import { Fighter } from '../fighter.js?v=20261121-name-teams';
-import { seededRandom } from '../random.js?v=20261121-name-teams';
-import { WEAPONS } from '../weapons.js?v=20261121-name-teams';
+import { Match } from '../app.js?v=20261201-grounded-exchanges';
+import { Fighter } from '../fighter.js?v=20261201-grounded-exchanges';
+import { seededRandom } from '../random.js?v=20261201-grounded-exchanges';
+import { WEAPONS } from '../weapons.js?v=20261201-grounded-exchanges';
 
 test('all fighters spawn unarmed across seeds', () => {
   const types = new Set();

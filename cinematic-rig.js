@@ -1,4 +1,5 @@
-import { styleProfile } from './styles.js?v=20261121-name-teams';
+import { hitRig, defenseRig } from './exchange-motion.js?v=20261201-grounded-exchanges';
+import { styleProfile } from './styles.js?v=20261201-grounded-exchanges';
 
 // Forward-kinematic full-body channels. Angles are radians from vertical;
 // elbows/knees are relative bends. IK only corrects a contacting foot.
@@ -6,7 +7,7 @@ import { styleProfile } from './styles.js?v=20261121-name-teams';
 // front thigh/bend, back thigh/bend.
 export const READY_RIGS = {
   Ninja: [0, -34, .35, .55, .15, 1.2, 1.0, -1, .7, 1.1, -1.3, -.8, .65],
-  Boxing: [0, -49, .05, .13, .1, 1.18, 1.96, .48, 2.4, .8, -.85, -.65, .5],
+  Boxing: [0, -49, .05, .13, .1, 1.18, 1.96, 1.0, 2.25, .8, -.85, -.65, .5],
   Judo: [0, -43, .2, .25, .12, 1.4, .9, 1, .7, 1.1, -1.1, -.85, .6],
   Kickboxing: [0, -47, .1, .25, .1, 1.1, 1.9, .7, 2.3, .95, -1, -.8, .5],
   Taekwondo: [0, -51, -.12, -.25, -.18, .85, 2.05, -.55, -2.15, .72, -.6, -.55, .38],
@@ -17,8 +18,11 @@ const pose = (style, values) => {
   for (const [key, value] of Object.entries(values)) r[channels[key]] = value;
   return r;
 };
-const clip = (style, load, strike, follow, recover) => [[0, READY_RIGS[style]], [.27, pose(style, load)],
-  [.4, pose(style, strike)], [.49, pose(style, follow)], [.74, pose(style, recover)], [1, READY_RIGS[style]]];
+// Load, hold the coiled silhouette, snap at real contact, then rechamber.
+// Contact stays at .4 so this changes cadence without changing hit timing.
+const clip = (style, load, strike, follow, recover) => [[0, READY_RIGS[style]], [.17, pose(style, load)],
+  [.31, pose(style, load)], [.4, pose(style, strike)], [.46, pose(style, follow)],
+  [.65, pose(style, recover)], [1, READY_RIGS[style]]];
 export const CINEMATIC_CLIPS = {
   sweep: clip('Ninja', { y: -29, waist: -.2, chest: -.5, thigh: 1.9, knee: -1.6, main: -.6, elbow: 1.4 },
     { x: 6, y: -26, waist: .4, chest: .85, neck: .25, thigh: 1.25, knee: .15, main: 1.25, elbow: .8 },
@@ -44,29 +48,29 @@ export const CINEMATIC_CLIPS = {
     [.43, pose('Judo', { x: -3, y: -28, waist: -.3, chest: -.5, neck: -.2, main: 2.1, elbow: .8, off: 1.9, offElbow: .9 })],
     [.63, pose('Judo', { x: 9, y: -38, waist: .55, chest: 1.0, neck: .6, main: 1.1, elbow: .25, off: .9, offElbow: .25 })],
     [.8, pose('Judo', { x: 7, y: -34, waist: .45, chest: .8, main: .6, elbow: .3, off: .5, offElbow: .4 })], [1, READY_RIGS.Judo]],
-  jab: clip('Boxing', { y: -44, waist: -.12, chest: -.25, neck: -.1, main: .9, elbow: 2.2 },
-    { x: 8, y: -47, waist: .2, chest: .58, neck: .3, main: 1.5, elbow: .05, thigh: .95, knee: -.9 },
-    { x: 8, y: -46, waist: .23, chest: .62, neck: .3, main: 1.55, elbow: .13 },
-    { y: -44, waist: -.1, chest: -.2, main: 1.1, elbow: 2.0 }),
-  cross: clip('Boxing', { y: -43, waist: -.2, chest: -.35, neck: -.1, off: -.35, offElbow: 2.0 },
-    { x: 10, y: -46, waist: .3, chest: .6, neck: .35, off: 1.55, offElbow: .03, thigh: 1, knee: -.95 },
-    { x: 9, y: -45, waist: .32, chest: .62, off: 1.6, offElbow: .12 },
-    { y: -43, waist: -.12, chest: -.22, off: .75, offElbow: 2.3 }),
-  hook: clip('Boxing', { y: -37, waist: -.32, chest: -.6, neck: -.25, main: -.3, elbow: 1.9 },
-    { x: 9, y: -44, waist: .4, chest: .65, neck: .35, main: 1.65, elbow: .6 },
-    { x: 9, y: -43, waist: .42, chest: .7, main: 2.1, elbow: .9 },
-    { y: -41, waist: -.12, chest: -.28, main: 1.2, elbow: 1.9 }),
-  uppercut: clip('Boxing', { y: -32, waist: -.3, chest: -.65, neck: -.25, main: -.25, elbow: 1.7 },
-    { x: 7, y: -48, waist: .22, chest: .4, neck: .2, main: 2.45, elbow: .2 },
-    { x: 7, y: -47, waist: .28, chest: .5, main: 2.3, elbow: .35 },
-    { y: -42, waist: -.1, chest: -.22, main: 1.25, elbow: 1.9 }),
-  sideKick: clip('Taekwondo', { y: -47, waist: -.22, chest: -.4, neck: -.25, thigh: 2.7, knee: -2.1 },
-    { x: 4, y: -51, waist: -.3, chest: -.65, neck: -.4, thigh: 1.92, knee: .02, main: 1.1, elbow: 1.8 },
-    { x: 4, y: -50, waist: -.3, chest: -.62, thigh: 1.86, knee: .08 },
-    { y: -47, waist: -.2, chest: -.35, thigh: 2.5, knee: -2.0 }),
+  jab: clip('Boxing', { x: -3, y: -44, waist: -.15, chest: -.32, neck: .05, main: 1.1, elbow: 2.1 },
+    { x: 10, y: -47, waist: .25, chest: .64, neck: .1, main: 1.59, elbow: -.03, thigh: 1, knee: -.95 },
+    { x: 11, y: -46, waist: .29, chest: .69, neck: .2, main: 1.62, elbow: .1 },
+    { x: 2, y: -45, waist: .04, chest: .1, main: 1.22, elbow: 1.96 }),
+  cross: clip('Boxing', { x: -5, y: -42, waist: -.3, chest: -.53, neck: -.1, off: .55, offElbow: 2.1 },
+    { x: 12, y: -46, waist: .4, chest: .78, neck: .2, off: 1.57, offElbow: -.02, thigh: 1.05, knee: -1.0 },
+    { x: 13, y: -44, waist: .44, chest: .85, off: 1.68, offElbow: .13 },
+    { x: 3, y: -44, waist: -.08, chest: -.16, off: 1.0, offElbow: 2.25 }),
+  hook: clip('Boxing', { x: -6, y: -37, waist: -.4, chest: -.73, neck: -.25, main: -.5, elbow: 2.1 },
+    { x: 11, y: -44, waist: .45, chest: .82, neck: .25, main: 1.2, elbow: 1.55 },
+    { x: 12, y: -42, waist: .55, chest: .98, main: 1.6, elbow: 2.35 },
+    { x: 2, y: -43, waist: .08, chest: .16, main: 1.2, elbow: 1.96 }),
+  uppercut: clip('Boxing', { x: -4, y: -32, waist: -.32, chest: -.65, neck: -.1, main: -.35, elbow: 1.8 },
+    { x: 9, y: -49, waist: .28, chest: .48, neck: .12, main: 2.4, elbow: .16 },
+    { x: 10, y: -48, waist: .34, chest: .62, main: 2.65, elbow: .35 },
+    { x: 2, y: -43, waist: .05, chest: .14, main: 1.25, elbow: 1.9 }),
+  sideKick: clip('Taekwondo', { x: -4, y: -45, waist: -.3, chest: -.5, neck: -.15, thigh: 2.8, knee: -2.25 },
+    { x: 7, y: -51, waist: -.38, chest: -.72, neck: -.28, thigh: 1.94, knee: .015, main: 1.1, elbow: 1.8 },
+    { x: 8, y: -50, waist: -.4, chest: -.75, thigh: 1.88, knee: .04 },
+    { x: 1, y: -45, waist: -.2, chest: -.35, thigh: 2.8, knee: -2.25 }),
   roundhouse: clip('Taekwondo', { y: -45, waist: -.32, chest: -.5, neck: -.3, thigh: 2.8, knee: -2.0, main: -.6, elbow: 1.8 },
     { x: 4, y: -51, waist: -.4, chest: -.8, neck: -.5, thigh: 2.3, knee: -.06, main: -.9, elbow: 1.7 },
-    { x: 5, y: -49, waist: -.1, chest: -.3, thigh: 1.8, knee: .15, main: .3, elbow: 2.1 },
+    { x: 6, y: -49, waist: -.15, chest: -.35, thigh: 1.95, knee: .1, main: .3, elbow: 2.1 },
     { y: -46, waist: .1, chest: .1, thigh: 2.4, knee: -2.0, main: .7, elbow: 2.0 }),
   backKick: clip('Taekwondo', { y: -44, waist: -.38, chest: -.6, neck: -.3, thigh: 2.9, knee: -2.1, main: -.8, elbow: 1.8 },
     { x: 5, y: -51, waist: -.45, chest: -.78, neck: -.45, thigh: 2.22, knee: -.02, main: -1.0, elbow: 1.7 },
@@ -134,21 +138,14 @@ function runRig(style, phase, retreat) {
   return { rig, contacts: [p < .46, p >= .5 && p < .96], clip: retreat ? 'retreat' : 'run', phase: p };
 }
 
-export function cinematicSample(f) {
+export function cinematicSample(f, cue = f.visualCue) {
   const ready = READY_RIGS[f.style];
   if (!ready || f.weapon !== 'None' || !f.alive || f.z > 1 || f.heldBy != null || f.landing > 0) return null;
   if (f.stun > 0) {
     if (f.state !== 'hit') return null;
-    const r = [...ready], recoil = Math.sin(clamp(f.stun / .16, 0, 1) * Math.PI * .8), side = f.hitSide || -1;
-    r[1] += recoil * 7; r[2] = side * .28 * recoil; r[3] = side * .8 * recoil; r[4] = side * .5 * recoil;
-    return { rig: r, contacts: [true, true], clip: 'hit' };
+    return hitRig(f, ready, cue);
   }
-  if (f.defense) {
-    const d = f.defense, amount = Math.sin(clamp(d.elapsed / d.duration, 0, 1) * Math.PI);
-    const target = pose(f.style, d.kind === 'guard' ? { y: ready[1] + 5, chest: -.2, main: 1.4, elbow: 1.8, off: 1.0, offElbow: 2.2 }
-      : { y: { Ninja: -23, Boxing: -31, Judo: -32, Kickboxing: -37, Taekwondo: -43 }[f.style], waist: -.25, chest: -.72, neck: -.35 });
-    return { rig: ready.map((v, i) => lerp(v, target[i], amount)), contacts: [true, true], clip: d.kind };
-  }
+  if (f.defense) return defenseRig(f, ready, cue);
   if (f.attack) {
     const a = f.attack, special = a.finisher ? styleProfile(f.style).finisher : styleProfile(f.style).signature;
     const contact = a.contactAt ?? (a.signature ? special.timing.windup : { Punch: .1, Kick: .18, Uppercut: .23, Dash: .12 }[a.name]);

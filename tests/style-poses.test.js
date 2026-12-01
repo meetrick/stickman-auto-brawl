@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {Fighter, MOVES} from '../fighter.js?v=20261121-name-teams';
-import {computePose} from '../pose.js?v=20261121-name-teams';
-import {STYLE_NAMES} from '../styles.js?v=20261121-name-teams';
-import {seededRandom} from '../random.js?v=20261121-name-teams';
+import {Fighter, MOVES} from '../fighter.js?v=20261201-grounded-exchanges';
+import {computePose} from '../pose.js?v=20261201-grounded-exchanges';
+import {STYLE_NAMES} from '../styles.js?v=20261201-grounded-exchanges';
+import {seededRandom} from '../random.js?v=20261201-grounded-exchanges';
 const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 
 test('each style has a distinct idle and running silhouette without consuming RNG',()=>{

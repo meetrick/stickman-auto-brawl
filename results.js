@@ -1,5 +1,5 @@
-import { escapeHTML } from './settings.js?v=20261121-name-teams';
-import { t } from './i18n.js?v=20261121-name-teams';
+import { escapeHTML } from './settings.js?v=20261201-grounded-exchanges';
+import { t } from './i18n.js?v=20261201-grounded-exchanges';
 
 export function rankLabel(entry) {
   return entry.rank == null ? '—' : t(entry.tied ? 'tiedPlace' : 'place', { rank: entry.rank });

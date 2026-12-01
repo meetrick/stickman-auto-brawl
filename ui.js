@@ -1,13 +1,13 @@
-import { Match, STEP } from './app.js?v=20261121-name-teams';
-import { Renderer } from './renderer.js?v=20261121-name-teams';
-import { COLORS } from './fighter.js?v=20261121-name-teams';
-import { MIN_FIGHTERS, MAX_FIGHTERS, SETTINGS_KEY, normalizeName, normalizePreferences, loadPreferences, savePreferences, escapeHTML } from './settings.js?v=20261121-name-teams';
-import { t, eventText, watchMomentText, setLanguage, getLanguage } from './i18n.js?v=20261121-name-teams';
-import { firstOutNames, lastPlaceTeamNames, standingsMarkup, eliminationMarkup, teamStandingsMarkup } from './results.js?v=20261121-name-teams';
-import { STYLE_NAMES } from './styles.js?v=20261121-name-teams';
-import { ImpactFeedback, selectMoment, momentActorId } from './impact.js?v=20261121-name-teams';
-import { PERSONALITIES } from './brain.js?v=20261121-name-teams';
-import { buildTeams } from './teams.js?v=20261121-name-teams';
+import { Match, STEP } from './app.js?v=20261201-grounded-exchanges';
+import { Renderer } from './renderer.js?v=20261201-grounded-exchanges';
+import { COLORS } from './fighter.js?v=20261201-grounded-exchanges';
+import { MIN_FIGHTERS, MAX_FIGHTERS, SETTINGS_KEY, normalizeName, normalizePreferences, loadPreferences, savePreferences, escapeHTML } from './settings.js?v=20261201-grounded-exchanges';
+import { t, eventText, watchMomentText, setLanguage, getLanguage } from './i18n.js?v=20261201-grounded-exchanges';
+import { firstOutNames, lastPlaceTeamNames, standingsMarkup, eliminationMarkup, teamStandingsMarkup } from './results.js?v=20261201-grounded-exchanges';
+import { STYLE_NAMES } from './styles.js?v=20261201-grounded-exchanges';
+import { ImpactFeedback, selectMoment, momentActorId } from './impact.js?v=20261201-grounded-exchanges';
+import { PERSONALITIES } from './brain.js?v=20261201-grounded-exchanges';
+import { buildTeams } from './teams.js?v=20261201-grounded-exchanges';
 
 export function boot() {
   const $ = selector => document.querySelector(selector), renderer = new Renderer($('canvas'));
