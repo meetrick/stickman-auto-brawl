@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Match, STEP } from '../app.js?v=20261201-grounded-exchanges';
-import { Fighter, MOVES, GAITS } from '../fighter.js?v=20261201-grounded-exchanges';
-import { seededRandom } from '../random.js?v=20261201-grounded-exchanges';
-import { computePose } from '../pose.js?v=20261201-grounded-exchanges';
+import { Match, STEP } from '../app.js?v=20261201-discipline-motion';
+import { Fighter, MOVES, GAITS } from '../fighter.js?v=20261201-discipline-motion';
+import { seededRandom } from '../random.js?v=20261201-discipline-motion';
+import { computePose } from '../pose.js?v=20261201-discipline-motion';
 const distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 test('keyframed attacks preserve limb lengths and have distinct evolving silhouettes', () => {
   const f = new Fighter(0, 400, 400, seededRandom(1)), strikes = new Set();

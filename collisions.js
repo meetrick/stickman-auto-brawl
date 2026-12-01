@@ -1,4 +1,4 @@
-import { clamp } from './random.js?v=20261201-grounded-exchanges';
+import { clamp } from './random.js?v=20261201-discipline-motion';
 
 // Swept relative AABB: check floor depth and physical height separately.
 // A jump high over someone's head must never count as a body collision.

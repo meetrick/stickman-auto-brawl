@@ -1,5 +1,5 @@
-import { clamp } from './random.js?v=20261201-grounded-exchanges';
-import { areEnemies } from './teams.js?v=20261201-grounded-exchanges';
+import { clamp } from './random.js?v=20261201-discipline-motion';
+import { areEnemies } from './teams.js?v=20261201-discipline-motion';
 
 // Presentation only: never consumes match RNG or changes the simulation.
 export class SpectatorCamera {

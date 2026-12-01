@@ -1,6 +1,6 @@
-import { clamp } from './random.js?v=20261201-grounded-exchanges';
-import { styleProfile } from './styles.js?v=20261201-grounded-exchanges';
-import { MARTIAL_STANCES, MARTIAL_GUARDS, MARTIAL_DODGES, martialTrack } from './martial-motion.js?v=20261201-grounded-exchanges';
+import { clamp } from './random.js?v=20261201-discipline-motion';
+import { styleProfile } from './styles.js?v=20261201-discipline-motion';
+import { MARTIAL_STANCES, MARTIAL_GUARDS, MARTIAL_DODGES, martialTrack } from './martial-motion.js?v=20261201-discipline-motion';
 
 const lerp = (a, b, t) => a + (b - a) * t;
 export const STANCES = MARTIAL_STANCES;

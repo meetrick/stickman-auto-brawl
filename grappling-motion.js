@@ -1,4 +1,4 @@
-import { reachLimb } from './exchange-motion.js?v=20261201-grounded-exchanges';
+import { reachLimb } from './exchange-motion.js?v=20261201-discipline-motion';
 const clamp = x => Math.max(0, Math.min(1, x));
 const smooth = x => { const t = clamp(x); return t * t * (3 - 2 * t); };
 const rotate = (point, pivot, angle) => {

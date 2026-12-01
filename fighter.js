@@ -1,10 +1,10 @@
-import { clamp, range } from './random.js?v=20261201-grounded-exchanges';
-import { WEAPONS } from './weapons.js?v=20261201-grounded-exchanges';
-import { STYLE_NAMES, styleProfile } from './styles.js?v=20261201-grounded-exchanges';
-import { beginDefense, updateDefense, reactToThreat, defenseContact } from './defense.js?v=20261201-grounded-exchanges';
-import { PERSONALITIES, chooseOpponent, retreatGoal, planBehavior } from './brain.js?v=20261201-grounded-exchanges';
-export { PERSONALITIES } from './brain.js?v=20261201-grounded-exchanges';
-import { areEnemies } from './teams.js?v=20261201-grounded-exchanges';
+import { clamp, range } from './random.js?v=20261201-discipline-motion';
+import { WEAPONS } from './weapons.js?v=20261201-discipline-motion';
+import { STYLE_NAMES, styleProfile } from './styles.js?v=20261201-discipline-motion';
+import { beginDefense, updateDefense, reactToThreat, defenseContact } from './defense.js?v=20261201-discipline-motion';
+import { PERSONALITIES, chooseOpponent, retreatGoal, planBehavior } from './brain.js?v=20261201-discipline-motion';
+export { PERSONALITIES } from './brain.js?v=20261201-discipline-motion';
+import { areEnemies } from './teams.js?v=20261201-discipline-motion';
 
 export const MOVES = Object.freeze({
   Punch: { damage: 6, knockback: 65, lift: 0, reach: 65, engage: 70, windup: .10, activeEnd: .17, duration: .28 },

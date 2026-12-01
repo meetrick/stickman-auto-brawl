@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Match } from '../app.js?v=20261201-grounded-exchanges';
-import { cinematicSample, rigPose } from '../cinematic-rig.js?v=20261201-grounded-exchanges';
-import { contactCues } from '../exchange-motion.js?v=20261201-grounded-exchanges';
+import { Match } from '../app.js?v=20261201-discipline-motion';
+import { cinematicSample, rigPose } from '../cinematic-rig.js?v=20261201-discipline-motion';
+import { contactCues } from '../exchange-motion.js?v=20261201-discipline-motion';
 const dist = (a,b) => Math.hypot(a[0]-b[0],a[1]-b[1]);
 function attack(style, name, variant=0) {
   const w=new Match(12,2,{styles:[style,'Boxing']}),[f,target]=w.fighters;
@@ -33,8 +33,8 @@ test('low sweeps buckle the standing victim instead of producing the head-hit si
   assert.ok(Math.abs(p.front.tip[1])<1e-6&&Math.abs(p.back.tip[1])<1e-6);
 });
 
-import { MotionDirector, visualPose } from '../motion-director.js?v=20261201-grounded-exchanges';
-import { judoTurn } from '../grappling-motion.js?v=20261201-grounded-exchanges';
+import { MotionDirector, visualPose } from '../motion-director.js?v=20261201-discipline-motion';
+import { judoTurn } from '../grappling-motion.js?v=20261201-discipline-motion';
 test('a real Judo hold pairs a turning grounded holder with a tucking victim and releases cleanly',()=>{
   const {w,f,target}=attack('Judo','Grab'),director=new MotionDirector();f.readyAt=100;w.rng=()=>.5;
   let holds=0, low=false, turned=false, prior=null, sawRelease=false;
@@ -96,4 +96,11 @@ test('all three refined disciplines keep valid full-cycle bones and planted supp
       }
     }
   }
+});
+
+test('a guarded low sweep stays at the shin rather than becoming a high kick',()=>{
+  const {w,f,target}=attack('Ninja','Kick');target.defense={kind:'guard',duration:.32,elapsed:.1,level:'low'};
+  const d=new MotionDirector();f.attack.elapsed=f.attack.contactAt;d.observe(w);
+  const p=d.poseFor(f,.18),tp=d.poseFor(target,.18);
+  assert.ok(p.front.tip[1]>-48);assert.ok(tp.front.tip[1]<-4);assert.ok(Math.abs(tp.back.tip[1])<1e-6);
 });

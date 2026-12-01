@@ -60,6 +60,8 @@ export function defenseRig(f, ready, cue) {
   if (d.kind === 'guard' && (cue?.level || d.level) === 'body') {
     target[1] += 3; target[5] = .65; target[6] = 1.9; target[7] = 1.4; target[8] = 1.65;
   }
+  const lowCheck = d.kind === 'guard' && (cue?.level || d.level) === 'low';
+  if (lowCheck) { target[1] += 3; target[9] = 1.6; target[10] = -1.8; }
   let r = mix(ready, target, smooth);
   if (d.kind === 'guard' && cue?.kind === 'block') {
     const force = impact(cue.age);
@@ -72,7 +74,7 @@ export function defenseRig(f, ready, cue) {
     r[2] -= gather * .12; r[3] -= gather * .2;
     r[5] += gather * .12; r[7] += gather * .12;
   }
-  return { rig: r, contacts: [true, true], clip: d.kind, beat: cue?.kind === 'block' ? cue.beat : undefined };
+  return { rig: r, contacts: [!(lowCheck && smooth > .35), true], clip: d.kind, beat: cue?.kind === 'block' ? cue.beat : undefined };
 }
 
 export function reachLimb(root, tip, originalJoint, length) {
@@ -99,7 +101,7 @@ export function alignContact(f, p, target, targetPose, scale, targetScale) {
   const level = contactLevel({ ...a, style: f.style });
   let aim = level === 'low' ? targetPose.front.joint : level === 'body'
     ? mix(targetPose.hip, targetPose.shoulder, .55) : [targetPose.head[0], targetPose.head[1] + 5];
-  if (target.defense?.kind === 'guard') {
+  if (target.defense?.kind === 'guard' && level !== 'low') {
     aim = mix(targetPose.main.joint, targetPose.main.tip, level === 'body' ? .25 : .65);
   }
   const goal = [(target.x + aim[0] * targetScale * target.facing - f.x) / (scale * f.facing),

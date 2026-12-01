@@ -32,8 +32,9 @@ not health, hit timing, reach, AI, RNG, ranking or knockout physics.
 
 The foundation was reviewed with Boxing/Taekwondo before adding Ninja's low
 sweeps, Judo's grip/hip throw and Kickboxing's body/heel kicks to the same rig.
-The studio deliberately retains the focused Boxing/Taekwondo choreography;
-normal matches use all five disciplines. Further clip polish should be judged
+The studio now offers selectable Boxing/Taekwondo, Ninja/Kickboxing,
+Judo/Kickboxing and Kickboxing/Boxing studies and live bouts; normal matches
+use all five disciplines. Further clip polish should be judged
 in the effects-free studio first, not inferred from passing geometry tests.
 
 ## Grounded fighting-game exchanges
@@ -64,6 +65,6 @@ validated Canvas commands and a native pose preview do not substitute for it.
    with clear miss/interruption/release behavior.
 3. [x] Kickboxing: its own guarded punches, hip-driven body kick and heel
    follow-through rather than reusing Boxing's punch clips.
-4. [ ] Add selectable effects-free studies/live bouts for these disciplines;
+4. [x] Add selectable effects-free studies/live bouts for these disciplines;
    validate complete cycles, actual grab pairing, team/KO isolation and the
    mobile-size 24-fighter Canvas path. Release via signed commits and a PR.

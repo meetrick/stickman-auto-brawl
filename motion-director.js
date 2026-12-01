@@ -1,7 +1,7 @@
-import { contactCues, contactLevel, alignContact } from './exchange-motion.js?v=20261201-grounded-exchanges';
-import { cinematicSample, rigPose, contactLeg } from './cinematic-rig.js?v=20261201-grounded-exchanges';
-import { computePose, projectPose, attackTurn } from './pose.js?v=20261201-grounded-exchanges';
-import { judoTurn, judoHeldPose, alignJudoGrip } from './grappling-motion.js?v=20261201-grounded-exchanges';
+import { contactCues, contactLevel, alignContact } from './exchange-motion.js?v=20261201-discipline-motion';
+import { cinematicSample, rigPose, contactLeg } from './cinematic-rig.js?v=20261201-discipline-motion';
+import { computePose, projectPose, attackTurn } from './pose.js?v=20261201-discipline-motion';
+import { judoTurn, judoHeldPose, alignJudoGrip } from './grappling-motion.js?v=20261201-discipline-motion';
 
 export const fighterScale = f => .83 + (f.y - 245) / 335 * .23;
 const projectRig = (f, rig, contacts) => {

@@ -1,5 +1,5 @@
-import { range } from './random.js?v=20261201-grounded-exchanges';
-import { areEnemies } from './teams.js?v=20261201-grounded-exchanges';
+import { range } from './random.js?v=20261201-discipline-motion';
+import { areEnemies } from './teams.js?v=20261201-discipline-motion';
 
 export const DEFENSE_PROFILES = {
   Ninja: { reaction: .46, guard: .15, speed: 300 },

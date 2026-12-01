@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Match } from '../app.js?v=20261201-grounded-exchanges';
-import { resolveDominoes, sweptBodies } from '../collisions.js?v=20261201-grounded-exchanges';
+import { Match } from '../app.js?v=20261201-discipline-motion';
+import { resolveDominoes, sweptBodies } from '../collisions.js?v=20261201-discipline-motion';
 
 function scene() {
   const w = new Match(1, 3);

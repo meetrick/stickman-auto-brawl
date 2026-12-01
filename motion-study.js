@@ -1,5 +1,5 @@
-import { MOVES } from './fighter.js?v=20261201-grounded-exchanges';
-import { STYLES } from './styles.js?v=20261201-grounded-exchanges';
+import { MOVES } from './fighter.js?v=20261201-discipline-motion';
+import { STYLES } from './styles.js?v=20261201-discipline-motion';
 
 export const STUDY_DURATION = 14;
 export const STUDY_MARKS = { run: .9, ready: 2.3, jab: 3.4, kick: 4.48, counter: 5.44, hook: 7.23, reaction: 8.27, combo: 9.5 };
