@@ -18,12 +18,16 @@ export function judoTurn(f) {
 export function judoHeldPose(f, raw) {
   if (!f.alive || f.heldBy == null || f.heldStyle !== 'Judo') return raw;
   const t = clamp(f.heldProgress || 0), p = { ...raw };
-  p.rotation = -.15 - smooth(t) * (f.heldSignature ? 1.4 : 1.25);
+  // Short pull, tuck onto the loaded hip, hold the weight, then drive through
+  // release. This follows heldProgress, never a clock after detachment.
+  const turn = smooth(t / .35) * .2 + smooth((t - .35) / .3) * .35 + smooth((t - .82) / .18) * .45;
+  const tuck = smooth(t / .65);
+  p.rotation = -.15 - turn * (f.heldSignature ? 1.4 : 1.25);
   p.waist = [p.hip[0] + (p.shoulder[0] - p.hip[0]) * 18 / 39, p.hip[1] + (p.shoulder[1] - p.hip[1]) * 18 / 39];
   p.main = reachLimb(p.shoulder, [p.hip[0] + 15, p.hip[1] - 12], p.main.joint, 23);
   p.off = reachLimb(p.shoulder, [p.hip[0] - 8, p.hip[1] - 18], p.off.joint, 23);
-  p.front = reachLimb(p.hip, [p.hip[0] + 27 - t * 10, p.hip[1] + 25 - t * 12], p.front.joint, 29);
-  p.back = reachLimb(p.hip, [p.hip[0] - 20, p.hip[1] + 24 - t * 12], p.back.joint, 29);
+  p.front = reachLimb(p.hip, [p.hip[0] + 27 - tuck * 10, p.hip[1] + 25 - tuck * 12], p.front.joint, 29);
+  p.back = reachLimb(p.hip, [p.hip[0] - 20, p.hip[1] + 24 - tuck * 12], p.back.joint, 29);
   // Ease the existing instantaneous 23px hold lift into the first short pull.
   const settle = 23 * (1 - smooth(t / .25));
   for (const key of ['hip', 'waist', 'shoulder', 'head']) p[key] = [p[key][0], p[key][1] + settle];

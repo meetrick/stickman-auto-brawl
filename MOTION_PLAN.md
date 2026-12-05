@@ -118,3 +118,25 @@ geometry tests and a static preview cannot establish perceived animation quality
 The first pose-sheet review exposed crowding between the recovering hook
 attacker and the victim's returning head. The torso now starts unwinding as the
 hands regather, keeping some forward weight without holding full follow-through.
+
+## Apply the weight-transfer reference to every discipline
+
+1. [x] Author discipline-specific sequencing for Ninja palms/sweeps/rush,
+   Kickboxing punches/body/heel kicks, Taekwondo chamber/extension/rechamber,
+   and Judo hand entry/reap/pull/hip-load/release. Preserve the Boxing reference.
+   Held Judo bodies follow the pull, load pause and release only while held.
+2. [ ] Record strike identity for each discipline's real contacts and add
+   distinct grounded palm/body-kick/high-kick/sweep responses. Carry the same
+   cues through all staged studies; preserve guards, misses and interruption.
+   Add a focused Taekwondo study with localized bookmarks and live bouts.
+3. [ ] Verify full mirrored cycles, supports and exact authored bones, paired
+   grip/release, cue lifetime and inert KOs. Inspect effects-free pose previews;
+   compare same-seed physics/results/RNG to the previous main, and run the
+   full suite including mobile-size Canvas and every studio control.
+
+Test and sign each implementation chunk, then release the tested tree through a
+PR and verify the Pages files after merge. No new jumps, particles, damage,
+simulation reach, contact timing, guaranteed combos or ranking rules are added.
+Distinctness comes from the order of body movement, attack height, loading and
+recovery rather than applying the Boxing clip unchanged to everyone. Physical
+phone and interactive browser playback still require separate visual review.
