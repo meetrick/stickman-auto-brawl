@@ -99,13 +99,13 @@ are independently authored; no Tekken assets or animation data are imported.
    quick jab recoil, heavier cross recoil and a hook's larger head/chest turn.
    Delay lower-body response slightly behind the head; retain head/body/low
    distinctions, real guards, interruption and completely inert settled KOs.
-3. [ ] Add an effects-free Boxing/Boxing study with jab/cross/hook and a
+3. [x] Add an effects-free Boxing/Boxing study with jab/cross/hook and a
    slip/counter, localized bookmarks and the existing live-bout option.
    Validate full cycles, paired contacts, feet, hook bends, cue lifetime,
    same-seed results/RNG, mobile-size Canvas integration and study controls.
-4. [ ] Review an actual-pose preview, refresh public module versions, run the
-   full suite, sign each implementation commit, open/merge a PR and verify
-   Pages serves the merged source.
+4. Review an actual-pose preview, refresh public module versions, run the
+   full suite and sign each implementation commit. Release through a PR;
+   merge only the tested tree and verify Pages serves that exact tree.
 
 Acceptance: the load, contact and return must be distinguishable without any
 effects; jab/cross stay straight at contact while hooks retain a bent elbow;
@@ -114,3 +114,7 @@ strike immediately yields to the actual hit/defense state, and rendering cannot
 change damage, hit timing, RNG, team interactions or placement. Review actual
 browser playback and physical phones separately if those tools are unavailable;
 geometry tests and a static preview cannot establish perceived animation quality.
+
+The first pose-sheet review exposed crowding between the recovering hook
+attacker and the victim's returning head. The torso now starts unwinding as the
+hands regather, keeping some forward weight without holding full follow-through.

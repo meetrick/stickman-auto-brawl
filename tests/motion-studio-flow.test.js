@@ -24,11 +24,11 @@ test('studio controls switch every matchup, localized bookmarks and live/study m
   try{
     await import('../motion-studio.js?studio-flow');
     const $=id=>nodes.get('#'+id);
-    assert.equal($('study-pair').value,'ninja');assert.equal($('study-pair').options.length,4);
+    assert.equal($('study-pair').value,'ninja');assert.equal($('study-pair').options.length,5);
     assert.equal($('bout-layout').value,'diagonal');assert.equal($('bout-layout').disabled,false);assert.equal($('live').attributes['aria-pressed'],'true');
     assert.equal($('boxer-label').textContent,'NINJA');assert.ok(nodes.has('#mark-sweep'));
     $('language').onclick();assert.equal($('boxer-label').textContent,'닌자');assert.equal($('mark-sweep').textContent,'회전 쓸어차기');
-    for(const [pair,label,mark]of[['judo','유도','throw'],['kickboxing','킥복싱','heel'],['classic','복싱','combo']]){
+    for(const [pair,label,mark]of[['judo','유도','throw'],['kickboxing','킥복싱','heel'],['classic','복싱','combo'],['boxing','복싱','boxingHook']]){
       $('study-pair').value=pair;$('study-pair').onchange({target:$('study-pair')});
       assert.equal($('boxer-label').textContent,label);assert.ok(nodes.has('#mark-'+mark));
       $('live').onclick();assert.equal($('timeline').disabled,true);

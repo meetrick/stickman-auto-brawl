@@ -8,6 +8,8 @@ const impact = age => age < 0 ? 0 : age < .025 ? .45 + .55 * Math.sin(clamp(age 
 export const boxingStrike = attack => attack?.style !== 'Boxing' ? undefined
   : attack.name === 'Uppercut' ? 'uppercut' : attack.name !== 'Punch' ? undefined
     : attack.signature ? 'hook' : attack.variant === 1 ? 'cross' : 'jab';
+const BOXING_RECOIL = { jab: [.82, .7, 4, 3], cross: [.96, .94, 6, 5],
+  hook: [1.12, 1.18, 8, 7], uppercut: [.38, 1.22, 5, -2] };
 export const contactLevel = attack => attack?.name === 'Dash' ? 'body' : attack?.name === 'Kick'
   ? attack.style === 'Ninja' ? 'low' : attack.style === 'Kickboxing' || attack.style === 'Taekwondo' && !attack.signature && attack.variant !== 1 ? 'body' : 'head'
     : attack?.name === 'Punch' && attack.style === 'Ninja' ? 'body' : 'head';
@@ -40,8 +42,7 @@ export function hitRig(f, ready, cue) {
   r[7] += strength * .2; r[8] -= strength * (body ? .25 : .5);
   if (low) { r[0] = side * 2 * strength; r[1] = ready[1] + 13 * strength; r[2] = side * .12 * strength; r[3] = -side * .25 * strength; r[4] = side * .1 * strength; }
   if (cue?.strike && !body && !low) {
-    const profile = { jab: [.82, .7, 4, 3], cross: [.96, .94, 6, 5],
-      hook: [1.12, 1.18, 8, 7], uppercut: [.38, 1.22, 5, -2] }[cue.strike];
+    const profile = BOXING_RECOIL[cue.strike];
     if (profile) {
       const power = cue.strong ? 1.12 : 1;
       const chest = impact(age - .008) * power, hips = impact(age - .016) * power;
@@ -109,8 +110,8 @@ export function alignContact(f, p, target, targetPose, scale, targetScale) {
   const a = f.attack;
   if (!a || !['Punch', 'Uppercut', 'Kick'].includes(a.name) || !target?.alive || target.z > 1
     || (!a.line && Math.abs(target.y - f.y) > 36) || f.z > 1) return p;
-  if (a.line && (a.resolved && !a.contactPoint || !a.contactPoint && (!strikeContains(f, target)
-    || target.defense?.kind === 'dodge' && target.defense.elapsed <= .16))) return p;
+  if (target.defense?.kind === 'dodge' && target.defense.elapsed <= .16) return p;
+  if (a.line && !a.contactPoint && (a.resolved || !strikeContains(f, target))) return p;
   const floor = a.line ? floorProjection(f, a.contactPoint || target) : target;
   const contact = a.contactAt;
   if (!(contact > 0)) return p;

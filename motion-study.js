@@ -26,13 +26,13 @@ const defenses = [
 const responses = [
   { at: 3.76, actor: 1, kind: 'block' },
   { at: 4.48, actor: 0, kind: 'block', level: 'body' },
-  { at: 5.44, actor: 1, kind: 'head' },
+  { at: 5.44, actor: 1, kind: 'head', strike: 'jab' },
   { at: 5.97, actor: 0, kind: 'head', strong: true },
   { at: 7.23, actor: 1, kind: 'block' },
-  { at: 8.23, actor: 1, kind: 'uppercut' },
-  { at: 9.15, actor: 1, kind: 'head' },
-  { at: 9.5, actor: 1, kind: 'head' },
-  { at: 10.2, actor: 1, kind: 'uppercut', strong: true },
+  { at: 8.23, actor: 1, kind: 'uppercut', strike: 'uppercut' },
+  { at: 9.15, actor: 1, kind: 'head', strike: 'jab' },
+  { at: 9.5, actor: 1, kind: 'head', strike: 'cross' },
+  { at: 10.2, actor: 1, kind: 'uppercut', strike: 'uppercut', strong: true },
 ];
 export function studyPhase(t) { return t < 2 ? 'run' : t < 3.3 ? 'ready' : t < 11 ? 'exchange' : 'reset'; }
 
@@ -72,7 +72,7 @@ export function sampleStudyActor(base, index, t) {
     f.state = event.kind; f.intent = event.kind;
   }
   for (const response of responses) if (response.actor === index && t >= response.at && t < response.at + .16) {
-    f.visualCue = { kind: response.kind, age: t - response.at, beat: `study:${response.at}`, strong: Boolean(response.strong), level: response.level };
+    f.visualCue = { kind: response.kind, strike: response.strike, age: t - response.at, beat: `study:${response.at}`, strong: Boolean(response.strong), level: response.level };
     if (response.kind === 'block') { if (f.defense) f.defense.used = true; }
     else { f.stun = .16 - (t - response.at); f.state = 'hit'; f.hitSide = -1; f.attack = null; f.defense = null; }
   }

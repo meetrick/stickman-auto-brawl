@@ -197,6 +197,37 @@ Approaches now choose reachable left/right sectors instead of a complete ring, i
 
 The motion studio's **Live starting positions** selector offers level or diagonal starts for any style matchup. `motion.html?pair=classic&layout=diagonal&mode=live` opens a real seeded diagonal bout; the selector is disabled in unscored scripted studies. A shallow committed heading also gives the upper body a small depth turn. It does not introduce full 3D rotation or change bone lengths in the authored rig. The seeded before/after table in [DIRECTIONAL_COMBAT_PLAN.md](DIRECTIONAL_COMBAT_PLAN.md) records both the contact improvement and the longer crowd rounds, including the small six-player overlap regression.
 
+## Boxing weight and paired exchanges
+
+Boxing jab, cross, hook and uppercut clips now release in stages: the pelvis
+drives first, the chest follows, and the striking hand accelerates late into the
+existing contact time. Hands regather before the body fully returns to stance;
+the torso also starts unwinding early enough to avoid crowding the opponent's
+recovering head. The unused hand stays folded in guard. Contact correction caps
+a hook's reach to retain its bent elbow instead of straightening it into a jab.
+This does not increase simulation reach or move a fighter's collision box.
+
+Real hit events distinguish Boxing jabs, crosses, hooks and uppercuts even after
+the attacker has recovered. Their head/chest response differs in strength and
+the lower body follows slightly later. Existing body/low-hit reactions, blocks,
+interruptions and inert KOs retain their rules. Missed and dodged attacks do not
+create hit reactions; contact correction does not chase an active dodge.
+
+Open [the Boxing reference study](https://meetrick.github.io/stickman-auto-brawl/motion.html?pair=boxing)
+for an effects-free, unscored jab/guard, cross/hit, curved hook/hit and
+slip/counter sequence, with English/Korean bookmarks. The same matchup supports
+a real live bout and diagonal starts. This authored study does not add a
+guaranteed jab/cross/hook combination to the game: live Boxing still follows its
+existing connected-combo and uppercut-finisher rules. Other disciplines retain
+their own clips; this pass refines Boxing as a reference for future style polish.
+No Tekken assets, animation data or character moves are imported.
+
+Validation covers complete mirrored strike cycles, planted feet, exact authored
+bones, hook bend limits, recorded recoil identity, interruption/KO isolation,
+all selectable studio controls and 24-fighter portrait/landscape Canvas commands.
+Native pose sheets and an animated pose preview support visual review; interactive
+browser playback and physical-phone performance remain unverified here.
+
 ## Contextual KO silhouettes
 
 A lethal contact records a static defeat descriptor: head hits fall onto the back, body hits curl sideways, Ninja low kicks leave bent knees and a bracing arm, rush/body collisions stretch the body out, and throws finish prone. The lethal impulse sets the left/right direction; a small variation derived from existing fighter stats adds limb differences without consuming combat RNG or depending on names/language. The descriptor is captured once, never replaced by later impacts. Settled floor poses preserve the original spine/limb lengths and remain independent of elapsed time. Dead airborne bodies retain the existing flight and collateral-damage behavior, and elimination order is still recorded at zero HP.

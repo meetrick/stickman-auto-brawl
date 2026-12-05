@@ -31,6 +31,9 @@ const boxingClip = (load, strike, follow, recover) => {
     * (i <= 2 || i >= 9 ? hips : i <= 4 ? chest : arms));
   const regather = pose('Boxing', follow);
   // Recover the hands first while the torso still carries the strike's weight.
+  // Begin unwinding the body too, so a recovering guard does not crowd the
+  // opponent's returning head after a heavy hook.
+  for (let i = 0; i <= 4; i++) regather[i] += (r[i] - regather[i]) * .45;
   for (let i = 5; i <= 8; i++) regather[i] = r[i];
   return [[0, READY_RIGS.Boxing], [.14, l], [.23, drive(.28, 0, 0)],
     [.31, drive(.62, .22, 0)], [.355, drive(.9, .72, .22)], [.4, s],

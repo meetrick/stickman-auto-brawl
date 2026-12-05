@@ -4,6 +4,7 @@ import { Match } from '../app.js?v=20261202-contextual-ko';
 import { cinematicSample, rigPose, sampleRig, CINEMATIC_CLIPS } from '../cinematic-rig.js?v=20261202-contextual-ko';
 import { contactCues, alignContact } from '../exchange-motion.js?v=20261202-contextual-ko';
 import { MotionDirector, visualPose, fighterScale } from '../motion-director.js?v=20261202-contextual-ko';
+import { sampleDisciplineStudy, STUDY_PAIRS } from '../discipline-studies.js?v=20261202-contextual-ko';
 
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 function scene(kind, facing = 1) {
@@ -26,7 +27,7 @@ test('Boxing weight release leads the chest and hand, then the guard returns bef
     const hit = rigPose(sampleRig(clip, .4)), folded = rigPose(sampleRig(clip, .59));
     const limb = kind === 'cross' ? 'off' : 'main';
     assert.ok(dist(folded.shoulder, folded[limb].tip) < dist(hit.shoulder, hit[limb].tip) - 6);
-    assert.ok(sampleRig(clip, .59)[3] > .4, 'weight remains forward during hand recovery');
+    assert.ok(sampleRig(clip, .59)[3] > .3, 'weight remains forward during hand recovery');
     const guard = kind === 'cross' ? 'main' : 'off';
     assert.ok(dist(hit.shoulder, hit[guard].tip) < 29, 'non-striking hand stays folded');
   }
@@ -76,4 +77,31 @@ test('actual Boxing hits retain strike identity after the attacker changes and r
   assert.ok(Math.abs(samples.hook.rig[3]) > Math.abs(samples.cross.rig[3]));
   assert.ok(Math.abs(samples.cross.rig[3]) > Math.abs(samples.jab.rig[3]));
   assert.ok(Math.abs(samples.uppercut.rig[4]) > Math.abs(samples.jab.rig[4]));
+});
+test('Boxing study pairs a guard, cross, curved hook and slip/counter without scoring or fake hit reactions', () => {
+  const w = new Match(12, 2, { styles: STUDY_PAIRS.boxing.styles }), before = structuredClone(w.fighters);
+  for (const [time, kind] of [[1.70001, 'block'], [2.18001, 'head'], [2.98001, 'head'], [4.58001, 'head']]) {
+    const [a, b] = sampleDisciplineStudy(w.fighters, 'boxing', time);
+    assert.ok(a.attack); assert.equal(b.visualCue.kind, kind);
+    if (time > 2.9 && time < 3) { assert.ok(a.attack.signature); assert.equal(b.visualCue.strike, 'hook'); }
+    if (time > 4.5) assert.equal(a.attack.counter, true);
+    const director = new MotionDirector(); director.observe({ fighters: [a, b], time, events: [] });
+    for (const f of [a, b]) assert.ok(director.poseFor(f, time).head.every(Number.isFinite));
+  }
+  const [slip, miss] = sampleDisciplineStudy(w.fighters, 'boxing', 4.20001);
+  assert.equal(slip.defense.kind, 'dodge'); assert.ok(miss.attack);
+  assert.equal(slip.visualCue, null); assert.equal(slip.stun, 0);
+  const raw = visualPose(miss);
+  assert.equal(alignContact(miss, raw, slip, visualPose(slip), fighterScale(miss), fighterScale(slip)), raw,
+    'contact correction must not chase a dodging head in the staged study');
+  assert.deepEqual(structuredClone(w.fighters), before); assert.equal(w.stats.hits, 0);
+});
+test('interrupted Boxing attacks yield to a real hit and a settled KO never keeps a strike reaction', () => {
+  const { w, a, b } = scene('hook'); w.rng = () => .5;
+  assert.ok(b.hit(a, w, 'Punch')); assert.equal(a.attack, null);
+  const director = new MotionDirector(); director.observe(w);
+  assert.equal(director.poseFor(a, 0).clip, 'hit');
+  a.receiveHit(999, -100, 0, 0, { move: 'Punch', style: 'Boxing' }); a.settleDeath(w);
+  const rest = director.poseFor(a, .01); assert.equal(rest.corpse, true);
+  assert.deepEqual(director.poseFor(a, 10), rest);
 });
