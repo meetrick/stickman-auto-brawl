@@ -90,12 +90,12 @@ pass. The live Boxing combination still ends in its existing uppercut; a staged
 jab/cross/hook study is a visual comparison, not a new combo rule. All motions
 are independently authored; no Tekken assets or animation data are imported.
 
-1. [ ] Author separate jab, cross, hook and uppercut timing. Load the hips,
+1. [x] Author separate jab, cross, hook and uppercut timing. Load the hips,
    release the waist before the chest, accelerate the striking arm late, and
    regather the guard before the body returns. Keep the other hand protecting
    the head. Preserve the existing exact contact time, grounded feet and reach.
    Keep a hook's bent elbow even during contact correction.
-2. [ ] Carry recorded Boxing strike identity into presentation cues. Show a
+2. [x] Carry recorded Boxing strike identity into presentation cues. Show a
    quick jab recoil, heavier cross recoil and a hook's larger head/chest turn.
    Delay lower-body response slightly behind the head; retain head/body/low
    distinctions, real guards, interruption and completely inert settled KOs.

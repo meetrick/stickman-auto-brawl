@@ -14,7 +14,8 @@ test('boxing coils before a late acceleration and reaches extension at actual co
     const load = at(f, f.attack.contactAt * .75), hit = at(f, f.attack.contactAt);
     assert.ok(distance(load.pose.shoulder, load.pose[hand].tip) < 34);
     assert.ok(distance(hit.pose.shoulder, hit.pose[hand].tip) > 45);
-    assert.ok(hit.pose.hip[0] > load.pose.hip[0] + 10);
+    // The pelvis now begins driving before the late hand acceleration.
+    assert.ok(hit.pose.hip[0] > load.pose.hip[0] + 4);
     assert.ok(load.rig[3] < 0 && hit.rig[3] > .6);
     assert.equal(hit.contact, f.getMove('Punch').windup);
     assert.deepEqual(hit.contacts, [true, true]); assert.equal(f.z, 0);

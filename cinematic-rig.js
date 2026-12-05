@@ -23,6 +23,19 @@ const pose = (style, values) => {
 const clip = (style, load, strike, follow, recover) => [[0, READY_RIGS[style]], [.17, pose(style, load)],
   [.31, pose(style, load)], [.4, pose(style, strike)], [.46, pose(style, follow)],
   [.65, pose(style, recover)], [1, READY_RIGS[style]]];
+// Boxing drives from the floor up instead of moving all channels in unison.
+// These are presentation phases: .4 is still the simulation's exact contact.
+const boxingClip = (load, strike, follow, recover) => {
+  const l = pose('Boxing', load), s = pose('Boxing', strike), r = pose('Boxing', recover);
+  const drive = (hips, chest, arms) => l.map((v, i) => v + (s[i] - v)
+    * (i <= 2 || i >= 9 ? hips : i <= 4 ? chest : arms));
+  const regather = pose('Boxing', follow);
+  // Recover the hands first while the torso still carries the strike's weight.
+  for (let i = 5; i <= 8; i++) regather[i] = r[i];
+  return [[0, READY_RIGS.Boxing], [.14, l], [.23, drive(.28, 0, 0)],
+    [.31, drive(.62, .22, 0)], [.355, drive(.9, .72, .22)], [.4, s],
+    [.46, pose('Boxing', follow)], [.59, regather], [.75, r], [1, READY_RIGS.Boxing]];
+};
 export const CINEMATIC_CLIPS = {
   sweep: clip('Ninja', { x: -5, y: -25, waist: -.25, chest: -.45, thigh: 2.1, knee: -1.9, main: -.8, elbow: 1.2 },
     { x: 10, y: -23, waist: .48, chest: .95, neck: -.1, thigh: 1.14, knee: .04, main: 1.1, elbow: 1.25, off: -1.1, offElbow: .4 },
@@ -86,19 +99,19 @@ export const CINEMATIC_CLIPS = {
     [.57, pose('Judo', { x: 4, y: -35, waist: .4, chest: .65, main: 1.3, elbow: .4, off: 1.1, offElbow: .5 })],
     [.63, pose('Judo', { x: 10, y: -40, waist: .55, chest: .95, neck: .25, main: 1.0, elbow: .2, off: .8, offElbow: .3 })],
     [.8, pose('Judo', { x: 7, y: -35, waist: .4, chest: .7, main: .6, elbow: .4, off: .5, offElbow: .5 })], [1, READY_RIGS.Judo]],
-  jab: clip('Boxing', { x: -3, y: -44, waist: -.15, chest: -.32, neck: .05, main: 1.1, elbow: 2.1 },
+  jab: boxingClip({ x: -3, y: -44, waist: -.15, chest: -.32, neck: .05, main: 1.1, elbow: 2.1 },
     { x: 10, y: -47, waist: .25, chest: .64, neck: .1, main: 1.59, elbow: -.03, thigh: 1, knee: -.95 },
     { x: 11, y: -46, waist: .29, chest: .69, neck: .2, main: 1.62, elbow: .1 },
     { x: 2, y: -45, waist: .04, chest: .1, main: 1.22, elbow: 1.96 }),
-  cross: clip('Boxing', { x: -5, y: -42, waist: -.3, chest: -.53, neck: -.1, off: .55, offElbow: 2.1 },
+  cross: boxingClip({ x: -5, y: -42, waist: -.3, chest: -.53, neck: -.1, off: .55, offElbow: 2.1 },
     { x: 12, y: -46, waist: .4, chest: .78, neck: .2, off: 1.57, offElbow: -.02, thigh: 1.05, knee: -1.0 },
     { x: 13, y: -44, waist: .44, chest: .85, off: 1.68, offElbow: .13 },
     { x: 3, y: -44, waist: -.08, chest: -.16, off: 1.0, offElbow: 2.25 }),
-  hook: clip('Boxing', { x: -6, y: -37, waist: -.4, chest: -.73, neck: -.25, main: -.5, elbow: 2.1 },
+  hook: boxingClip({ x: -6, y: -37, waist: -.4, chest: -.73, neck: -.25, main: -.5, elbow: 2.1 },
     { x: 11, y: -44, waist: .45, chest: .82, neck: .25, main: 1.2, elbow: 1.55 },
     { x: 12, y: -42, waist: .55, chest: .98, main: 1.6, elbow: 2.35 },
     { x: 2, y: -43, waist: .08, chest: .16, main: 1.2, elbow: 1.96 }),
-  uppercut: clip('Boxing', { x: -4, y: -32, waist: -.32, chest: -.65, neck: -.1, main: -.35, elbow: 1.8 },
+  uppercut: boxingClip({ x: -4, y: -32, waist: -.32, chest: -.65, neck: -.1, main: -.35, elbow: 1.8 },
     { x: 9, y: -49, waist: .28, chest: .48, neck: .12, main: 2.4, elbow: .16 },
     { x: 10, y: -48, waist: .34, chest: .62, main: 2.65, elbow: .35 },
     { x: 2, y: -43, waist: .05, chest: .14, main: 1.25, elbow: 1.9 }),
