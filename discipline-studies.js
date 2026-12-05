@@ -1,6 +1,6 @@
-import { MOVES } from './fighter.js?v=20261205-boxing-weight';
-import { STYLES } from './styles.js?v=20261205-boxing-weight';
-import { sampleStudyActor, STUDY_DURATION, STUDY_MARKS, studyPhase, studyContact } from './motion-study.js?v=20261205-boxing-weight';
+import { MOVES } from './fighter.js?v=20261205-discipline-weight';
+import { STYLES } from './styles.js?v=20261205-discipline-weight';
+import { sampleStudyActor, STUDY_DURATION, STUDY_MARKS, studyPhase, studyContact } from './motion-study.js?v=20261205-discipline-weight';
 
 // These are explicitly staged studies, never alternate rules for a live match.
 export const STUDY_PAIRS = {
@@ -19,7 +19,7 @@ export const STUDY_PAIRS = {
       { at: 2.98, actor: 1, kind: 'head', strong: true },
       { at: 4.58, actor: 1, kind: 'head' }],
   },
-  taekwondo: { styles: ['Taekwondo', 'Kickboxing'], duration: 7, gap: 37,
+  taekwondo: { styles: ['Taekwondo', 'Kickboxing'], duration: 7, gap: 16,
     marks: { chamber: 1.3, highKick: 2.18, hookKick: 3.47, kickCounter: 5.48 },
     attacks: [{ start: 1.2, actor: 0, name: 'Kick' },
       { start: 2, actor: 0, name: 'Kick', variant: 1, chain: 2 },

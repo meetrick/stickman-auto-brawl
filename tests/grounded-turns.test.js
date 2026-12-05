@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Match } from '../app.js?v=20261205-boxing-weight';
-import { computePose, projectPose } from '../pose.js?v=20261205-boxing-weight';
-import { STYLES, STYLE_NAMES } from '../styles.js?v=20261205-boxing-weight';
+import { Match } from '../app.js?v=20261205-discipline-weight';
+import { computePose, projectPose } from '../pose.js?v=20261205-discipline-weight';
+import { STYLES, STYLE_NAMES } from '../styles.js?v=20261205-discipline-weight';
 
 function signature(style) {
   const w = new Match(12, 2, { styles: [style, style] }), [f, target] = w.fighters;

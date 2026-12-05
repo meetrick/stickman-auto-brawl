@@ -129,7 +129,7 @@ hands regather, keeping some forward weight without holding full follow-through.
    distinct grounded palm/body-kick/high-kick/sweep responses. Carry the same
    cues through all staged studies; preserve guards, misses and interruption.
    Add a focused Taekwondo study with localized bookmarks and live bouts.
-3. [ ] Verify full mirrored cycles, supports and exact authored bones, paired
+3. [x] Verify full mirrored cycles, supports and exact authored bones, paired
    grip/release, cue lifetime and inert KOs. Inspect effects-free pose previews;
    compare same-seed physics/results/RNG to the previous main, and run the
    full suite including mobile-size Canvas and every studio control.
@@ -140,3 +140,12 @@ simulation reach, contact timing, guaranteed combos or ranking rules are added.
 Distinctness comes from the order of body movement, attack height, loading and
 recovery rather than applying the Boxing clip unchanged to everyone. Physical
 phone and interactive browser playback still require separate visual review.
+
+Release validation: 231 tests pass. Six full-round comparisons against the
+previous main (2/8/24 fighters, seeds 12/72) preserve physics, statistics,
+elimination order, team standings and RNG while rendering the new layer.
+The pose-sheet review identified unreachable recoil correction flattening a
+high kick and body-hit head crowding; correction now fades outside limb reach,
+body-kick compression has more clearance, and the staged high-kick contact
+uses close spacing validated against the original leg lengths. Native contact
+sheets and an animated four-discipline preview were rendered and inspected.

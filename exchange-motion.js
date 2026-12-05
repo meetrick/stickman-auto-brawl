@@ -1,4 +1,4 @@
-import { floorProjection, strikeContains } from './combat-line.js?v=20261205-boxing-weight';
+import { floorProjection, strikeContains } from './combat-line.js?v=20261205-discipline-weight';
 // Renderer-only responses to recorded contacts. No anticipation of RNG outcomes.
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
@@ -26,7 +26,7 @@ const DISCIPLINE_RECOIL = {
   sweep: [.12, -.25, .1, 2, 13], reap: [.2, -.4, .22, 4, 10],
   judoPush: [.22, .62, .45, 5, 4], collarPush: [.25, .73, .58, 6, 5], judoLift: [.2, .42, .98, 4, -1],
   kickJab: [.24, .86, .72, 4, 3], kickCross: [.28, 1, .96, 6, 5], kickUpper: [.22, .45, 1.15, 5, -2],
-  bodyKick: [-.4, -1.12, -.6, 5, 12], heelKick: [-.33, -1, -.68, 7, 8],
+  bodyKick: [-.4, -1.12, -.6, 8, 14], heelKick: [-.33, -1, -.68, 7, 8],
   sideKick: [-.3, -1.06, -.55, 8, 7], roundhouse: [.28, 1, 1.02, 6, 4], hookKick: [.34, 1.14, 1.2, 8, 5],
 };
 export const contactLevel = attack => attack?.name === 'Dash' ? 'body' : attack?.name === 'Kick'
@@ -158,7 +158,12 @@ export function alignContact(f, p, target, targetPose, scale, targetScale) {
     (floor.y - (a.contactPoint?.z ?? target.z) + aim[1] * targetScale - f.y + f.z) / scale];
   const limb = a.name === 'Kick' ? 'front' : a.name === 'Punch' && a.variant === 1 ? 'off' : 'main';
   const root = limb === 'front' ? p.hip : p.shoulder, length = limb === 'front' ? 29 : 23;
+  // Keep the authored arc when a recoiling head is already out of reach.
+  // A distant correction otherwise flattens a high kick into a horizontal poke.
+  const distance = Math.hypot(goal[0] - root[0], goal[1] - root[1]);
+  const reachWeight = clamp((length * 2 + 12 - distance) / 12, 0, 1);
+  if (!reachWeight) return p;
   // A curved hook must not become a straight jab when the opponent is distant.
   const hook = f.style === 'Boxing' && a.name === 'Punch' && a.signature;
-  return { ...p, [limb]: reachLimb(root, mix(p[limb].tip, goal, weight), p[limb].joint, length, hook ? 39 : undefined) };
+  return { ...p, [limb]: reachLimb(root, mix(p[limb].tip, goal, weight * reachWeight), p[limb].joint, length, hook ? 39 : undefined) };
 }

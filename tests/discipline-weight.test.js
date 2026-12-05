@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Match } from '../app.js?v=20261205-boxing-weight';
-import { cinematicSample, sampleRig, rigPose, CINEMATIC_CLIPS } from '../cinematic-rig.js?v=20261205-boxing-weight';
-import { MotionDirector, fighterScale, visualPose } from '../motion-director.js?v=20261205-boxing-weight';
-import { judoHeldPose } from '../grappling-motion.js?v=20261205-boxing-weight';
-import { contactCues, strikeIdentity } from '../exchange-motion.js?v=20261205-boxing-weight';
-import { STUDY_PAIRS, sampleDisciplineStudy } from '../discipline-studies.js?v=20261205-boxing-weight';
-import { studyContact } from '../motion-study.js?v=20261205-boxing-weight';
+import { Match } from '../app.js?v=20261205-discipline-weight';
+import { cinematicSample, sampleRig, rigPose, CINEMATIC_CLIPS } from '../cinematic-rig.js?v=20261205-discipline-weight';
+import { MotionDirector, fighterScale, visualPose } from '../motion-director.js?v=20261205-discipline-weight';
+import { judoHeldPose } from '../grappling-motion.js?v=20261205-discipline-weight';
+import { contactCues, strikeIdentity, alignContact } from '../exchange-motion.js?v=20261205-discipline-weight';
+import { STUDY_PAIRS, sampleDisciplineStudy } from '../discipline-studies.js?v=20261205-discipline-weight';
+import { studyContact } from '../motion-study.js?v=20261205-discipline-weight';
 const dist = (a,b) => Math.hypot(a[0]-b[0],a[1]-b[1]);
 function scene(style, name, variant=0, facing=1) {
   const w=new Match(12,2,{styles:[style,'Boxing']}),[a,b]=w.fighters;
@@ -108,4 +108,17 @@ test('all refined styles preserve misses, real guard compression, interruption a
     b.receiveHit(999,30,0,0,{move:name,style});b.settleDeath(w);
     const rest=d.poseFor(b,w.time+.01);assert.equal(rest.corpse,true);assert.deepEqual(d.poseFor(b,20),rest);
   }
+});
+test('an unreachable recoil cannot flatten a high kick and a close Taekwondo study keeps a real high contact',()=>{
+  const {a,b}=scene('Taekwondo','Kick',1);a.attack.elapsed=a.attack.contactAt;
+  const raw=visualPose(a);b.x=800;
+  assert.equal(alignContact(a,raw,b,visualPose(b),fighterScale(a),fighterScale(b)),raw);
+  const bases=new Match(12,2,{styles:STUDY_PAIRS.taekwondo.styles}).fighters;
+  const actors=sampleDisciplineStudy(bases,'taekwondo',3.47001),d=new MotionDirector();
+  d.observe({fighters:actors,time:3.47001,events:[]});
+  const [attacker,target]=actors,p=d.poseFor(attacker,3.47001),tp=d.poseFor(target,3.47001);
+  const foot=[attacker.x+p.front.tip[0]*fighterScale(attacker),p.front.tip[1]*fighterScale(attacker)];
+  const head=[target.x+tp.head[0]*fighterScale(target)*target.facing,(tp.head[1]+5)*fighterScale(target)];
+  assert.ok(dist(foot,head)<1,'authored close study reaches the head at the real contact marker');
+  assert.ok(p.front.tip[1]<-65,'a high hook kick stays above body height');
 });

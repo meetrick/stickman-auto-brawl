@@ -1,9 +1,9 @@
-import { createBout, normalizeBoutLayout } from './bout-setup.js?v=20261205-boxing-weight';
-import { STEP } from './app.js?v=20261205-boxing-weight';
-import { Renderer } from './renderer.js?v=20261205-boxing-weight';
-import { loadPreferences } from './settings.js?v=20261205-boxing-weight';
-import { MotionDirector, fighterScale } from './motion-director.js?v=20261205-boxing-weight';
-import { STUDY_PAIRS, normalizeStudyPair, sampleDisciplineStudy, disciplinePhase } from './discipline-studies.js?v=20261205-boxing-weight';
+import { createBout, normalizeBoutLayout } from './bout-setup.js?v=20261205-discipline-weight';
+import { STEP } from './app.js?v=20261205-discipline-weight';
+import { Renderer } from './renderer.js?v=20261205-discipline-weight';
+import { loadPreferences } from './settings.js?v=20261205-discipline-weight';
+import { MotionDirector, fighterScale } from './motion-director.js?v=20261205-discipline-weight';
+import { STUDY_PAIRS, normalizeStudyPair, sampleDisciplineStudy, disciplinePhase } from './discipline-studies.js?v=20261205-discipline-weight';
 
 const $ = s => document.querySelector(s), canvas = $('canvas'), renderer = new Renderer(canvas), ctx = renderer.ctx;
 let storage; try { storage = localStorage; } catch { /* Embedded browser. */ }

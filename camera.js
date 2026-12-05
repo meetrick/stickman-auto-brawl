@@ -1,5 +1,5 @@
-import { clamp } from './random.js?v=20261205-boxing-weight';
-import { areEnemies } from './teams.js?v=20261205-boxing-weight';
+import { clamp } from './random.js?v=20261205-discipline-weight';
+import { areEnemies } from './teams.js?v=20261205-discipline-weight';
 
 // Presentation only: never consumes match RNG or changes the simulation.
 export class SpectatorCamera {

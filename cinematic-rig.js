@@ -1,5 +1,5 @@
-import { hitRig, defenseRig } from './exchange-motion.js?v=20261205-boxing-weight';
-import { styleProfile } from './styles.js?v=20261205-boxing-weight';
+import { hitRig, defenseRig } from './exchange-motion.js?v=20261205-discipline-weight';
+import { styleProfile } from './styles.js?v=20261205-discipline-weight';
 
 // Forward-kinematic full-body channels. Angles are radians from vertical;
 // elbows/knees are relative bends. IK only corrects a contacting foot.
