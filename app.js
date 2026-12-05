@@ -1,13 +1,13 @@
-import { Fighter } from './fighter.js?v=20261202-contextual-ko';
-import { seededRandom } from './random.js?v=20261202-contextual-ko';
-import { resolveDominoes } from './collisions.js?v=20261202-contextual-ko';
-import { HazardManager } from './hazards.js?v=20261202-contextual-ko';
-import { Arena } from './arena.js?v=20261202-contextual-ko';
-import { normalizeCount, normalizeName } from './settings.js?v=20261202-contextual-ko';
-import { normalizeStyle } from './styles.js?v=20261202-contextual-ko';
-import { CrowdNavigation } from './navigation.js?v=20261202-contextual-ko';
-import { normalizePersonality } from './brain.js?v=20261202-contextual-ko';
-import { buildTeams } from './teams.js?v=20261202-contextual-ko';
+import { Fighter } from './fighter.js?v=20261205-boxing-weight';
+import { seededRandom } from './random.js?v=20261205-boxing-weight';
+import { resolveDominoes } from './collisions.js?v=20261205-boxing-weight';
+import { HazardManager } from './hazards.js?v=20261205-boxing-weight';
+import { Arena } from './arena.js?v=20261205-boxing-weight';
+import { normalizeCount, normalizeName } from './settings.js?v=20261205-boxing-weight';
+import { normalizeStyle } from './styles.js?v=20261205-boxing-weight';
+import { CrowdNavigation } from './navigation.js?v=20261205-boxing-weight';
+import { normalizePersonality } from './brain.js?v=20261205-boxing-weight';
+import { buildTeams } from './teams.js?v=20261205-boxing-weight';
 
 export const STEP = 1 / 120;
 export class Match {

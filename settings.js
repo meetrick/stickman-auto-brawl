@@ -1,6 +1,6 @@
-import { NAMES } from './fighter.js?v=20261202-contextual-ko';
-import { normalizeStyle } from './styles.js?v=20261202-contextual-ko';
-import { normalizePersonality } from './brain.js?v=20261202-contextual-ko';
+import { NAMES } from './fighter.js?v=20261205-boxing-weight';
+import { normalizeStyle } from './styles.js?v=20261205-boxing-weight';
+import { normalizePersonality } from './brain.js?v=20261205-boxing-weight';
 
 export const SETTINGS_KEY = 'stickman-auto-brawl.preferences.v1';
 export const MIN_FIGHTERS = 2, MAX_FIGHTERS = 24, MAX_NAME_LENGTH = 16;

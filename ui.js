@@ -1,13 +1,13 @@
-import { Match, STEP } from './app.js?v=20261202-contextual-ko';
-import { Renderer } from './renderer.js?v=20261202-contextual-ko';
-import { COLORS } from './fighter.js?v=20261202-contextual-ko';
-import { MIN_FIGHTERS, MAX_FIGHTERS, SETTINGS_KEY, normalizeName, normalizePreferences, loadPreferences, savePreferences, escapeHTML } from './settings.js?v=20261202-contextual-ko';
-import { t, eventText, watchMomentText, setLanguage, getLanguage } from './i18n.js?v=20261202-contextual-ko';
-import { firstOutNames, lastPlaceTeamNames, standingsMarkup, eliminationMarkup, teamStandingsMarkup } from './results.js?v=20261202-contextual-ko';
-import { STYLE_NAMES } from './styles.js?v=20261202-contextual-ko';
-import { ImpactFeedback, selectMoment, momentActorId } from './impact.js?v=20261202-contextual-ko';
-import { PERSONALITIES } from './brain.js?v=20261202-contextual-ko';
-import { buildTeams } from './teams.js?v=20261202-contextual-ko';
+import { Match, STEP } from './app.js?v=20261205-boxing-weight';
+import { Renderer } from './renderer.js?v=20261205-boxing-weight';
+import { COLORS } from './fighter.js?v=20261205-boxing-weight';
+import { MIN_FIGHTERS, MAX_FIGHTERS, SETTINGS_KEY, normalizeName, normalizePreferences, loadPreferences, savePreferences, escapeHTML } from './settings.js?v=20261205-boxing-weight';
+import { t, eventText, watchMomentText, setLanguage, getLanguage } from './i18n.js?v=20261205-boxing-weight';
+import { firstOutNames, lastPlaceTeamNames, standingsMarkup, eliminationMarkup, teamStandingsMarkup } from './results.js?v=20261205-boxing-weight';
+import { STYLE_NAMES } from './styles.js?v=20261205-boxing-weight';
+import { ImpactFeedback, selectMoment, momentActorId } from './impact.js?v=20261205-boxing-weight';
+import { PERSONALITIES } from './brain.js?v=20261205-boxing-weight';
+import { buildTeams } from './teams.js?v=20261205-boxing-weight';
 
 export function boot() {
   const $ = selector => document.querySelector(selector), renderer = new Renderer($('canvas'));

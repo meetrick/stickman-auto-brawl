@@ -1,6 +1,6 @@
-import { range } from './random.js?v=20261202-contextual-ko';
-import { areEnemies } from './teams.js?v=20261202-contextual-ko';
-import { strikeContains } from './combat-line.js?v=20261202-contextual-ko';
+import { range } from './random.js?v=20261205-boxing-weight';
+import { areEnemies } from './teams.js?v=20261205-boxing-weight';
+import { strikeContains } from './combat-line.js?v=20261205-boxing-weight';
 
 export const DEFENSE_PROFILES = {
   Ninja: { reaction: .46, guard: .15, speed: 300 },

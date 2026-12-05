@@ -225,6 +225,9 @@ No Tekken assets, animation data or character moves are imported.
 Validation covers complete mirrored strike cycles, planted feet, exact authored
 bones, hook bend limits, recorded recoil identity, interruption/KO isolation,
 all selectable studio controls and 24-fighter portrait/landscape Canvas commands.
+Six before/after full-round comparisons (2/8/24 fighters, seeds 12/72) preserved
+physics, statistics, KO order, team standings and RNG while rendering the new
+motion layer.
 Native pose sheets and an animated pose preview support visual review; interactive
 browser playback and physical-phone performance remain unverified here.
 

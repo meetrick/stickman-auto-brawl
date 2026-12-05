@@ -1,6 +1,6 @@
-import { MOVES } from './fighter.js?v=20261202-contextual-ko';
-import { STYLES } from './styles.js?v=20261202-contextual-ko';
-import { sampleStudyActor, STUDY_DURATION, STUDY_MARKS, studyPhase } from './motion-study.js?v=20261202-contextual-ko';
+import { MOVES } from './fighter.js?v=20261205-boxing-weight';
+import { STYLES } from './styles.js?v=20261205-boxing-weight';
+import { sampleStudyActor, STUDY_DURATION, STUDY_MARKS, studyPhase } from './motion-study.js?v=20261205-boxing-weight';
 
 // These are explicitly staged studies, never alternate rules for a live match.
 export const STUDY_PAIRS = {

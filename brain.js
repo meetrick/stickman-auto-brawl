@@ -1,5 +1,5 @@
-import { clamp } from './random.js?v=20261202-contextual-ko';
-import { sameTeam } from './teams.js?v=20261202-contextual-ko';
+import { clamp } from './random.js?v=20261205-boxing-weight';
+import { sameTeam } from './teams.js?v=20261205-boxing-weight';
 
 export const PERSONALITIES = ['Aggressive', 'Cowardly', 'Brawler', 'Trickster', 'Opportunist', 'Counterfighter'];
 export const normalizePersonality = value => PERSONALITIES.includes(value) ? value : 'Random';
