@@ -82,3 +82,35 @@ validated Canvas commands and a native pose preview do not substitute for it.
 
 The added silhouette and landing layers are presentation-only. They do not
 add an after-landing ragdoll, recovery animation or clock-driven corpse motion.
+
+## Boxing exchange reference: weight, rhythm and paired response
+
+This iteration establishes a Boxing reference before another all-style polish
+pass. The live Boxing combination still ends in its existing uppercut; a staged
+jab/cross/hook study is a visual comparison, not a new combo rule. All motions
+are independently authored; no Tekken assets or animation data are imported.
+
+1. [ ] Author separate jab, cross, hook and uppercut timing. Load the hips,
+   release the waist before the chest, accelerate the striking arm late, and
+   regather the guard before the body returns. Keep the other hand protecting
+   the head. Preserve the existing exact contact time, grounded feet and reach.
+   Keep a hook's bent elbow even during contact correction.
+2. [ ] Carry recorded Boxing strike identity into presentation cues. Show a
+   quick jab recoil, heavier cross recoil and a hook's larger head/chest turn.
+   Delay lower-body response slightly behind the head; retain head/body/low
+   distinctions, real guards, interruption and completely inert settled KOs.
+3. [ ] Add an effects-free Boxing/Boxing study with jab/cross/hook and a
+   slip/counter, localized bookmarks and the existing live-bout option.
+   Validate full cycles, paired contacts, feet, hook bends, cue lifetime,
+   same-seed results/RNG, mobile-size Canvas integration and study controls.
+4. [ ] Review an actual-pose preview, refresh public module versions, run the
+   full suite, sign each implementation commit, open/merge a PR and verify
+   Pages serves the merged source.
+
+Acceptance: the load, contact and return must be distinguishable without any
+effects; jab/cross stay straight at contact while hooks retain a bent elbow;
+the guard hand remains folded. A miss has no victim reaction, an interrupted
+strike immediately yields to the actual hit/defense state, and rendering cannot
+change damage, hit timing, RNG, team interactions or placement. Review actual
+browser playback and physical phones separately if those tools are unavailable;
+geometry tests and a static preview cannot establish perceived animation quality.
