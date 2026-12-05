@@ -1,6 +1,6 @@
-import { MOVES } from './fighter.js?v=20261205-boxing-weight';
-import { STYLES } from './styles.js?v=20261205-boxing-weight';
-import { sampleStudyActor, STUDY_DURATION, STUDY_MARKS, studyPhase } from './motion-study.js?v=20261205-boxing-weight';
+import { MOVES } from './fighter.js?v=20261205-discipline-weight';
+import { STYLES } from './styles.js?v=20261205-discipline-weight';
+import { sampleStudyActor, STUDY_DURATION, STUDY_MARKS, studyPhase, studyContact } from './motion-study.js?v=20261205-discipline-weight';
 
 // These are explicitly staged studies, never alternate rules for a live match.
 export const STUDY_PAIRS = {
@@ -15,9 +15,22 @@ export const STUDY_PAIRS = {
     defenses: [{ start: 1.62, actor: 1, kind: 'guard' },
       { start: 4.12, actor: 0, kind: 'dodge' }],
     responses: [{ at: 1.7, actor: 1, kind: 'block' },
-      { at: 2.18, actor: 1, kind: 'head', strike: 'cross' },
-      { at: 2.98, actor: 1, kind: 'head', strike: 'hook', strong: true },
-      { at: 4.58, actor: 1, kind: 'head', strike: 'cross' }],
+      { at: 2.18, actor: 1, kind: 'head' },
+      { at: 2.98, actor: 1, kind: 'head', strong: true },
+      { at: 4.58, actor: 1, kind: 'head' }],
+  },
+  taekwondo: { styles: ['Taekwondo', 'Kickboxing'], duration: 7, gap: 16,
+    marks: { chamber: 1.3, highKick: 2.18, hookKick: 3.47, kickCounter: 5.48 },
+    attacks: [{ start: 1.2, actor: 0, name: 'Kick' },
+      { start: 2, actor: 0, name: 'Kick', variant: 1, chain: 2 },
+      { start: 3.2, actor: 0, name: 'Kick', signature: true, chain: 3 },
+      { start: 4.9, actor: 1, name: 'Punch' },
+      { start: 5.3, actor: 0, name: 'Kick', counter: true }],
+    defenses: [{ start: 1.25, actor: 1, kind: 'guard', level: 'body' },
+      { start: 4.92, actor: 0, kind: 'dodge' }],
+    responses: [{ at: 1.38, actor: 1, kind: 'block', level: 'body' },
+      { at: 2.18, actor: 1, kind: 'head' }, { at: 3.47, actor: 1, kind: 'head', strong: true },
+      { at: 5.48, actor: 1, kind: 'body' }],
   },
   ninja: { styles: ['Ninja', 'Kickboxing'], duration: 6, gap: 38,
     marks: { palm: 1.3, sweep: 2.18, slip: 3.1, rush: 3.66 },
@@ -80,7 +93,8 @@ export function sampleDisciplineStudy(bases, key, time) {
   for (const event of config.responses) {
     const f = fighters[event.actor], age = t - event.at;
     if (age < 0 || age >= .16) continue;
-    f.visualCue = { kind: event.kind, level: event.level, strike: event.strike, age, strong: Boolean(event.strong), beat: `${key}:${event.at}` };
+    f.visualCue = { ...studyContact(config.attacks, config.styles, event), kind: event.kind,
+      ...(event.level ? { level: event.level } : {}), age, strong: Boolean(event.strong), beat: `${key}:${event.at}` };
     if (event.kind === 'block') { if (f.defense) f.defense.used = true; }
     else { f.stun = .16 - age; f.hitSide = -1; f.state = 'hit'; f.attack = null; f.defense = null; }
   }

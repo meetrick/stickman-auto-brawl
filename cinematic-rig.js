@@ -1,5 +1,5 @@
-import { hitRig, defenseRig } from './exchange-motion.js?v=20261205-boxing-weight';
-import { styleProfile } from './styles.js?v=20261205-boxing-weight';
+import { hitRig, defenseRig } from './exchange-motion.js?v=20261205-discipline-weight';
+import { styleProfile } from './styles.js?v=20261205-discipline-weight';
 
 // Forward-kinematic full-body channels. Angles are radians from vertical;
 // elbows/knees are relative bends. IK only corrects a contacting foot.
@@ -18,11 +18,24 @@ const pose = (style, values) => {
   for (const [key, value] of Object.entries(values)) r[channels[key]] = value;
   return r;
 };
-// Load, hold the coiled silhouette, snap at real contact, then rechamber.
-// Contact stays at .4 so this changes cadence without changing hit timing.
-const clip = (style, load, strike, follow, recover) => [[0, READY_RIGS[style]], [.17, pose(style, load)],
-  [.31, pose(style, load)], [.4, pose(style, strike)], [.46, pose(style, follow)],
-  [.65, pose(style, recover)], [1, READY_RIGS[style]]];
+// Phase, pelvis, chest, hands, legs. Every style releases at the same real
+// contact marker (.4), but the path into it is authored independently.
+const CADENCE = {
+  Ninja: { load: .1, drive: [[.21, .4, 0, 0, 0], [.30, .8, .35, .12, .08], [.355, 1, .8, .35, .16]], follow: .435, gather: .56, recover: .69 },
+  Judo: { load: .16, drive: [[.21, .1, .05, .45, 0], [.30, .42, .18, .7, .1], [.35, .82, .68, .9, .3]], follow: .49, gather: .63, recover: .78 },
+  Kickboxing: { load: .15, drive: [[.23, .4, .08, 0, 0], [.31, .8, .4, .1, .12], [.355, 1, .82, .35, .22]], follow: .47, gather: .61, recover: .73 },
+  Taekwondo: { load: .13, drive: [[.22, .35, .12, .1, 0], [.31, .76, .58, .25, .03], [.36, 1, .9, .65, .14]], follow: .45, gather: .60, recover: .72 },
+};
+const clip = (style, load, strike, follow, recover) => {
+  const c = CADENCE[style], l = pose(style, load), s = pose(style, strike), r = pose(style, recover);
+  const drive = ([phase, hips, chest, hands, legs]) => [phase, l.map((v, i) =>
+    v + (s[i] - v) * (i <= 2 ? hips : i <= 4 ? chest : i <= 8 ? hands : legs))];
+  const gather = pose(style, follow);
+  // Rechamber before lowering the foot; hands regather while weight unwinds.
+  for (let i = 0; i < 13; i++) gather[i] += (r[i] - gather[i]) * (i <= 4 ? .5 : 1);
+  return [[0, READY_RIGS[style]], [c.load, l], ...c.drive.map(drive), [.4, s],
+    [c.follow, pose(style, follow)], [c.gather, gather], [c.recover, r], [1, READY_RIGS[style]]];
+};
 // Boxing drives from the floor up instead of moving all channels in unison.
 // These are presentation phases: .4 is still the simulation's exact contact.
 const boxingClip = (load, strike, follow, recover) => {
@@ -97,8 +110,11 @@ export const CINEMATIC_CLIPS = {
     { x: 9, y: -36, chest: .6, thigh: .65, knee: .15 },
     { y: -37, thigh: 1.7, knee: -1.5 }),
   hipThrow: [[0, READY_RIGS.Judo], [.18, pose('Judo', { x: 6, y: -39, chest: .45, main: 1.35, elbow: .2, off: 1.15, offElbow: .35 })],
+    [.25, pose('Judo', { x: 4, y: -36, waist: .1, chest: .12, main: 1.8, elbow: .85, off: 1.6, offElbow: .9 })],
     [.3, pose('Judo', { x: -5, y: -34, waist: -.15, chest: -.35, main: 1.9, elbow: 1.0, off: 1.7, offElbow: 1.1 })],
+    [.37, pose('Judo', { x: -6, y: -28, waist: -.25, chest: -.35, main: 2, elbow: 1, off: 1.8, offElbow: 1.1 })],
     [.46, pose('Judo', { x: -6, y: -27, waist: -.28, chest: -.5, neck: -.1, main: 2.0, elbow: 1.0, off: 1.8, offElbow: 1.1 })],
+    [.53, pose('Judo', { x: 1, y: -32, waist: .25, chest: -.35, neck: -.1, main: 2, elbow: 1, off: 1.8, offElbow: 1.1 })],
     [.57, pose('Judo', { x: 4, y: -35, waist: .4, chest: .65, main: 1.3, elbow: .4, off: 1.1, offElbow: .5 })],
     [.63, pose('Judo', { x: 10, y: -40, waist: .55, chest: .95, neck: .25, main: 1.0, elbow: .2, off: .8, offElbow: .3 })],
     [.8, pose('Judo', { x: 7, y: -35, waist: .4, chest: .7, main: .6, elbow: .4, off: .5, offElbow: .5 })], [1, READY_RIGS.Judo]],

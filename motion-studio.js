@@ -1,9 +1,9 @@
-import { createBout, normalizeBoutLayout } from './bout-setup.js?v=20261205-boxing-weight';
-import { STEP } from './app.js?v=20261205-boxing-weight';
-import { Renderer } from './renderer.js?v=20261205-boxing-weight';
-import { loadPreferences } from './settings.js?v=20261205-boxing-weight';
-import { MotionDirector, fighterScale } from './motion-director.js?v=20261205-boxing-weight';
-import { STUDY_PAIRS, normalizeStudyPair, sampleDisciplineStudy, disciplinePhase } from './discipline-studies.js?v=20261205-boxing-weight';
+import { createBout, normalizeBoutLayout } from './bout-setup.js?v=20261205-discipline-weight';
+import { STEP } from './app.js?v=20261205-discipline-weight';
+import { Renderer } from './renderer.js?v=20261205-discipline-weight';
+import { loadPreferences } from './settings.js?v=20261205-discipline-weight';
+import { MotionDirector, fighterScale } from './motion-director.js?v=20261205-discipline-weight';
+import { STUDY_PAIRS, normalizeStudyPair, sampleDisciplineStudy, disciplinePhase } from './discipline-studies.js?v=20261205-discipline-weight';
 
 const $ = s => document.querySelector(s), canvas = $('canvas'), renderer = new Renderer(canvas), ctx = renderer.ctx;
 let storage; try { storage = localStorage; } catch { /* Embedded browser. */ }
@@ -18,6 +18,7 @@ const words = {
   reset: ['Reset & guard', '물러서서 가드'], jab: ['Jab & slip', '잽과 회피'], kick: ['Side kick', '옆차기'], hook: ['Hook & guard', '훅과 방어'], reaction: ['Hit reaction', '피격 반응'],
   counter: ['Slip & counter', '회피 후 반격'], combo: ['Jab · cross · uppercut', '잽 · 스트레이트 · 어퍼컷'],
   boxingChain: ['Cross & recoil', '스트레이트와 피격'], boxingHook: ['Bent-arm hook', '팔을 굽혀 치는 훅'], boxingCounter: ['Slip into cross', '회피 후 스트레이트'],
+  chamber: ['Chamber & drive', '무릎 접고 밀어차기'], highKick: ['High roundhouse', '높은 돌려차기'], hookKick: ['Turning hook kick', '회전 뒤후려차기'], kickCounter: ['Slip into side kick', '피하고 옆차기'],
   layout: ['Live starting positions', '실제 대련 시작 위치'], level: ['Side by side', '나란히'], diagonal: ['Diagonal', '대각선'],
   pair: ['Style matchup', '무술 조합'], Ninja: ['NINJA', '닌자'], Judo: ['JUDO', '유도'], Kickboxing: ['KICKBOXING', '킥복싱'], Boxing: ['BOXING', '복싱'], Taekwondo: ['TAEKWONDO', '태권도'],
   palm: ['Low palm', '낮은 손바닥 공격'], sweep: ['Rotating sweep', '회전 쓸어차기'], slip: ['Low slip', '낮게 회피'], rush: ['Driving rush', '낮은 돌파'],

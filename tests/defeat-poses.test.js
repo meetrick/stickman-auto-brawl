@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Match } from '../app.js?v=20261205-boxing-weight';
-import { computePose } from '../pose.js?v=20261205-boxing-weight';
-import { captureDefeat, DEFEAT_KINDS, restingDefeatPose } from '../defeat-pose.js?v=20261205-boxing-weight';
-import { resolveDominoes } from '../collisions.js?v=20261205-boxing-weight';
+import { Match } from '../app.js?v=20261205-discipline-weight';
+import { computePose } from '../pose.js?v=20261205-discipline-weight';
+import { captureDefeat, DEFEAT_KINDS, restingDefeatPose } from '../defeat-pose.js?v=20261205-discipline-weight';
+import { resolveDominoes } from '../collisions.js?v=20261205-discipline-weight';
 const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 const cases=[['Punch','Boxing','back'],['Kick','Kickboxing','curl'],['Kick','Ninja','trip'],['Dash','Ninja','stretch'],['Grab','Judo','prone']];
 test('actual lethal contacts select the five context-specific floor poses once',()=>{

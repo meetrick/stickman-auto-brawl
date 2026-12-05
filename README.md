@@ -218,8 +218,8 @@ for an effects-free, unscored jab/guard, cross/hit, curved hook/hit and
 slip/counter sequence, with English/Korean bookmarks. The same matchup supports
 a real live bout and diagonal starts. This authored study does not add a
 guaranteed jab/cross/hook combination to the game: live Boxing still follows its
-existing connected-combo and uppercut-finisher rules. Other disciplines retain
-their own clips; this pass refines Boxing as a reference for future style polish.
+existing connected-combo and uppercut-finisher rules. Boxing establishes the
+weight-transfer reference extended to the other disciplines below.
 No Tekken assets, animation data or character moves are imported.
 
 Validation covers complete mirrored strike cycles, planted feet, exact authored
@@ -230,6 +230,52 @@ physics, statistics, KO order, team standings and RNG while rendering the new
 motion layer.
 Native pose sheets and an animated pose preview support visual review; interactive
 browser playback and physical-phone performance remain unverified here.
+
+## Weight transfer across all disciplines
+
+The other four disciplines now use their own staged release channels rather
+than moving the whole rig in unison or borrowing Boxing's timing. Contact stays
+at the existing simulation marker. Kicks rechamber before the foot lowers;
+hands regather while the body unwinds, with a grounded supporting leg.
+
+| Discipline | Loading and release | Contact response |
+| --- | --- | --- |
+| Ninja | Fast low hip entry, delayed lead/rear palm, compressed sweep and low rush | Body folds for palms/rushes; knee compression for sweeps |
+| Judo | Hands enter before the body drives; pull, lowered hip, brief load and release are separate | Different lead/collar pushes and a low foot-reap response |
+| Kickboxing | Strong hip drive precedes the guarded punch or late shin/heel extension | Squared punches, deep body-kick compression and a turning heel recoil |
+| Taekwondo | Long knee chamber during waist rotation, late extension and early rechamber | Straighter side-kick push versus head/chest recoil for high roundhouse/hook kicks |
+
+Judo's held victim follows a short pull, tuck, load pause and release driven
+only by actual hold progress. Detachment immediately returns to existing flight
+and release blending. No held or post-KO clock is introduced. The foot reap's
+presentation now aims low; its damage, defense rules and contact geometry do
+not change. Contact correction fades away when a recoiling target is out of
+limb reach, preserving the original high-kick arc instead of flattening it.
+
+Recorded contacts preserve discipline, variant and signature identity after the
+attacker recovers or is interrupted. Head responses travel down the body;
+body/low contacts begin at the base. Guard compression differs by stance and
+contact height without changing chip damage, stun, stamina or counter rules.
+Scripted responses derive the same identity from their authored source contact.
+
+The [Ninja](https://meetrick.github.io/stickman-auto-brawl/motion.html?pair=ninja),
+[Judo](https://meetrick.github.io/stickman-auto-brawl/motion.html?pair=judo),
+[Kickboxing](https://meetrick.github.io/stickman-auto-brawl/motion.html?pair=kickboxing)
+and new [Taekwondo](https://meetrick.github.io/stickman-auto-brawl/motion.html?pair=taekwondo)
+studies use these tracks with effects off. Taekwondo's close staged spacing
+makes the high contact reachable by the original leg lengths. Its bookmarks
+cover chambering, high roundhouse, turning hook and slip/side-kick counter in
+English and Korean. Every matchup also supports a real live bout with level
+or diagonal starts; scripted studies remain unscored.
+
+Validation covers complete mirrored cycles, actual contacts across all styles,
+grounded supports, bone lengths, hold/release, misses, guards, interruption,
+cue expiry, inert KOs and all six studio selections. All 231 tests pass. Six
+full-round comparisons against the previous main (2/8/24 fighters, seeds 12/72)
+preserved physics, statistics, KO order, team standings and RNG while rendering
+the new layer. Native contact sheets and
+an animated pose preview support visual review; interactive browser playback
+and physical-phone performance are not verified in this environment.
 
 ## Contextual KO silhouettes
 

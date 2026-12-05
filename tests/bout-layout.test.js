@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createBout, normalizeBoutLayout } from '../bout-setup.js?v=20261205-boxing-weight';
-import { MotionDirector, visualPose } from '../motion-director.js?v=20261205-boxing-weight';
+import { createBout, normalizeBoutLayout } from '../bout-setup.js?v=20261205-discipline-weight';
+import { MotionDirector, visualPose } from '../motion-director.js?v=20261205-discipline-weight';
 
 test('the real diagonal preset is selectable and safe while the level preset keeps equal floor depth',()=>{
   for(const value of [null,'constructor','bad','LEVEL'])assert.equal(normalizeBoutLayout(value),'level');
