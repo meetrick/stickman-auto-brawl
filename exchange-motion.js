@@ -10,8 +10,27 @@ export const boxingStrike = attack => attack?.style !== 'Boxing' ? undefined
     : attack.signature ? 'hook' : attack.variant === 1 ? 'cross' : 'jab';
 const BOXING_RECOIL = { jab: [.82, .7, 4, 3], cross: [.96, .94, 6, 5],
   hook: [1.12, 1.18, 8, 7], uppercut: [.38, 1.22, 5, -2] };
+export function strikeIdentity(a) {
+  if (!a) return undefined;
+  if (a.style === 'Boxing') return boxingStrike(a);
+  if (a.style === 'Ninja') return { Punch: a.variant === 1 ? 'backPalm' : 'palm', Kick: 'sweep', Uppercut: 'risingPalm', Dash: 'rush' }[a.name];
+  if (a.style === 'Judo') return { Punch: a.variant === 1 ? 'collarPush' : 'judoPush', Kick: 'reap', Uppercut: 'judoLift', Grab: 'hipThrow' }[a.name];
+  if (a.style === 'Kickboxing') return { Punch: a.variant === 1 ? 'kickCross' : 'kickJab', Kick: a.signature || a.variant === 1 ? 'heelKick' : 'bodyKick', Uppercut: 'kickUpper' }[a.name];
+  if (a.style === 'Taekwondo' && a.name === 'Kick') return a.signature ? 'hookKick' : a.variant === 1 ? 'roundhouse' : 'sideKick';
+}
+// Waist/chest/neck turn, horizontal response and knee compression. Body/low
+// contacts start at the base; head contacts travel down through the torso.
+const DISCIPLINE_RECOIL = {
+  palm: [-.32, -.88, -.48, 3, 8], backPalm: [-.35, -.98, -.52, 4, 9],
+  risingPalm: [.18, .45, .92, 4, -1], rush: [-.38, -1.02, -.5, 5, 11],
+  sweep: [.12, -.25, .1, 2, 13], reap: [.2, -.4, .22, 4, 10],
+  judoPush: [.22, .62, .45, 5, 4], collarPush: [.25, .73, .58, 6, 5], judoLift: [.2, .42, .98, 4, -1],
+  kickJab: [.24, .86, .72, 4, 3], kickCross: [.28, 1, .96, 6, 5], kickUpper: [.22, .45, 1.15, 5, -2],
+  bodyKick: [-.4, -1.12, -.6, 5, 12], heelKick: [-.33, -1, -.68, 7, 8],
+  sideKick: [-.3, -1.06, -.55, 8, 7], roundhouse: [.28, 1, 1.02, 6, 4], hookKick: [.34, 1.14, 1.2, 8, 5],
+};
 export const contactLevel = attack => attack?.name === 'Dash' ? 'body' : attack?.name === 'Kick'
-  ? attack.style === 'Ninja' ? 'low' : attack.style === 'Kickboxing' || attack.style === 'Taekwondo' && !attack.signature && attack.variant !== 1 ? 'body' : 'head'
+  ? ['Ninja', 'Judo'].includes(attack.style) ? 'low' : attack.style === 'Kickboxing' || attack.style === 'Taekwondo' && !attack.signature && attack.variant !== 1 ? 'body' : 'head'
     : attack?.name === 'Punch' && attack.style === 'Ninja' ? 'body' : 'head';
 
 export function contactCues(world) {
@@ -23,7 +42,7 @@ export function contactCues(world) {
       variant: e.variant });
     const kind = e.type === 'hit' ? e.blocked ? 'block' : e.move === 'Uppercut' ? 'uppercut'
       : level === 'body' ? 'body' : level === 'low' ? 'low' : 'head' : e.type;
-    const strike = boxingStrike({ name: e.move, style: e.style, signature: e.signature, variant: e.variant });
+    const strike = strikeIdentity({ name: e.move, style: e.style, signature: e.signature, variant: e.variant });
     cues.set(e.fighter, { kind, level, strike, age, beat: `${e.time}:${e.type}:${e.source}`, strong: Boolean(e.crit || e.signature) });
   }
   return cues;
@@ -52,6 +71,14 @@ export function hitRig(f, ready, cue) {
       r[3] = side * profile[0] * chest;
       r[4] = side * profile[1] * strength;
     }
+  }
+  const profile = DISCIPLINE_RECOIL[cue?.strike];
+  if (profile) {
+    const power = cue.strong ? 1.12 : 1;
+    const baseFirst = body || low, hips = impact(age - (baseFirst ? 0 : .016)) * power;
+    const chest = impact(age - .008) * power, head = impact(age - (baseFirst ? .014 : 0)) * power;
+    r[0] = ready[0] + side * profile[3] * hips; r[1] = ready[1] + profile[4] * hips;
+    r[2] = side * profile[0] * hips; r[3] = side * profile[1] * chest; r[4] = side * profile[2] * head;
   }
   return { rig: r, contacts: [true, true], clip: 'hit', beat: cue?.beat, reaction: cue?.kind || 'head' };
 }
@@ -83,7 +110,8 @@ export function defenseRig(f, ready, cue) {
   if (lowCheck) { target[1] += 3; target[9] = 1.6; target[10] = -1.8; }
   let r = mix(ready, target, smooth);
   if (d.kind === 'guard' && cue?.kind === 'block') {
-    const force = impact(cue.age);
+    const stiffness = { Ninja: .8, Boxing: 1, Judo: .9, Kickboxing: .95, Taekwondo: 1.1 }[f.style] || 1;
+    const force = impact(cue.age) * stiffness * (cue.level === 'body' ? 1.25 : cue.level === 'low' ? .8 : 1);
     r[0] -= force * 3; r[1] += force * 3; r[2] -= force * .12; r[3] -= force * .24;
     r[5] += force * .1; r[7] += force * .1;
   }

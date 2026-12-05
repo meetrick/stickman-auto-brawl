@@ -125,7 +125,7 @@ hands regather, keeping some forward weight without holding full follow-through.
    Kickboxing punches/body/heel kicks, Taekwondo chamber/extension/rechamber,
    and Judo hand entry/reap/pull/hip-load/release. Preserve the Boxing reference.
    Held Judo bodies follow the pull, load pause and release only while held.
-2. [ ] Record strike identity for each discipline's real contacts and add
+2. [x] Record strike identity for each discipline's real contacts and add
    distinct grounded palm/body-kick/high-kick/sweep responses. Carry the same
    cues through all staged studies; preserve guards, misses and interruption.
    Add a focused Taekwondo study with localized bookmarks and live bouts.

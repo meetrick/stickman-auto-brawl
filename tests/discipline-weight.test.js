@@ -4,6 +4,9 @@ import { Match } from '../app.js?v=20261205-boxing-weight';
 import { cinematicSample, sampleRig, rigPose, CINEMATIC_CLIPS } from '../cinematic-rig.js?v=20261205-boxing-weight';
 import { MotionDirector, fighterScale, visualPose } from '../motion-director.js?v=20261205-boxing-weight';
 import { judoHeldPose } from '../grappling-motion.js?v=20261205-boxing-weight';
+import { contactCues, strikeIdentity } from '../exchange-motion.js?v=20261205-boxing-weight';
+import { STUDY_PAIRS, sampleDisciplineStudy } from '../discipline-studies.js?v=20261205-boxing-weight';
+import { studyContact } from '../motion-study.js?v=20261205-boxing-weight';
 const dist = (a,b) => Math.hypot(a[0]-b[0],a[1]-b[1]);
 function scene(style, name, variant=0, facing=1) {
   const w=new Match(12,2,{styles:[style,'Boxing']}),[a,b]=w.fighters;
@@ -53,4 +56,56 @@ test('Judo pull precedes hip drive and a held victim pauses on the loaded hip be
   assert.ok(Math.abs(at(.68).rotation-at(.8).rotation)<1e-8);
   assert.ok(Math.abs(at(.98).rotation-at(.8).rotation)>.45);
   b.heldBy=null;const raw=visualPose(b);assert.equal(judoHeldPose(b,raw),raw);
+});
+test('real contacts retain each discipline and variant after interruption; body and head impacts propagate differently',()=>{
+  const cases=[['Ninja','Punch',0,'palm','body'],['Ninja','Punch',1,'backPalm','body'],['Ninja','Kick',0,'sweep','low'],
+    ['Ninja','Dash',0,'rush','body'],['Ninja','Uppercut',0,'risingPalm','head'],
+    ['Judo','Punch',0,'judoPush','head'],['Judo','Punch',1,'collarPush','head'],['Judo','Kick',0,'reap','low'],['Judo','Uppercut',0,'judoLift','head'],
+    ['Kickboxing','Punch',0,'kickJab','head'],['Kickboxing','Punch',1,'kickCross','head'],['Kickboxing','Kick',0,'bodyKick','body'],
+    ['Kickboxing','Kick',1,'heelKick','body'],['Kickboxing','Uppercut',0,'kickUpper','head'],
+    ['Taekwondo','Kick',0,'sideKick','body'],['Taekwondo','Kick',1,'roundhouse','head']];
+  const reactions=new Map();
+  for(const [style,name,variant,strike,level]of cases){
+    const {w,a,b}=scene(style,name,variant);w.rng=()=>.5;
+    assert.equal(contactCues(w).size,0);assert.ok(a.hit(b,w,name));a.receiveHit(1,-50,0,0);assert.equal(a.attack,null);
+    const cue=contactCues(w).get(b.id);assert.equal(cue.strike,strike);assert.equal(cue.level,level);
+    const immediate=cinematicSample(b,cue),saved=structuredClone(w.fighters);
+    if(level==='head')assert.equal(immediate.rig[0],0);else assert.ok(Math.abs(immediate.rig[0])>0);
+    w.time=.025;const peak=cinematicSample(b,contactCues(w).get(b.id));reactions.set(strike,peak.rig);
+    assert.equal(b.z,0);assert.equal(b.vz,0);assert.deepEqual(structuredClone(w.fighters),saved);
+    w.time=.3;assert.equal(contactCues(w).size,0);
+  }
+  assert.notDeepEqual(reactions.get('palm'),reactions.get('bodyKick'));
+  assert.notDeepEqual(reactions.get('bodyKick'),reactions.get('sideKick'));
+  assert.notDeepEqual(reactions.get('sweep'),reactions.get('reap'));
+  const {w,a,b}=scene('Taekwondo','Kick',2); // Third kick is a real signature after the age gate.
+  a.attack=null;a.age=2;a.attackVariants.Kick=2;a.cooldown=0;assert.ok(a.startAttack('Kick',b));w.rng=()=>.5;
+  assert.ok(a.attack.signature);assert.ok(a.hit(b,w,'Kick'));assert.equal(contactCues(w).get(b.id).strike,'hookKick');
+});
+test('all study responses derive their identity from the authored source rather than the current attacker state',()=>{
+  for(const [key,config]of Object.entries(STUDY_PAIRS)){
+    if(!config.responses)continue;
+    const bases=new Match(12,2,{styles:config.styles}).fighters;
+    for(const response of config.responses){
+      const metadata=studyContact(config.attacks,config.styles,response);
+      assert.ok(metadata.strike,`${key}/${response.at} must pair with its source`);
+      const actors=sampleDisciplineStudy(bases,key,response.at+.00001),cue=actors[response.actor].visualCue;
+      assert.equal(cue.strike,metadata.strike);assert.equal(cue.level,response.level||metadata.level);
+    }
+    assert.deepEqual(studyContact(config.attacks,config.styles,{at:99,actor:1}),{});
+  }
+  assert.equal(strikeIdentity({style:'Unknown',name:'Punch'}),undefined);
+});
+test('all refined styles preserve misses, real guard compression, interruption and inert KO silhouettes',()=>{
+  for(const style of ['Ninja','Judo','Kickboxing','Taekwondo']){
+    const name=['Kickboxing','Taekwondo'].includes(style)?'Kick':'Punch';
+    const miss=scene(style,name);miss.b.x=1000;miss.w.rng=()=>{throw Error('miss consumed RNG');};
+    assert.equal(miss.a.hit(miss.b,miss.w,name),false);assert.equal(contactCues(miss.w).size,0);
+    const {w,a,b}=scene(style,name);w.rng=()=>.5;assert.ok(b.startDefense('guard',a,w));b.defense.elapsed=.08;
+    assert.ok(a.hit(b,w,name));const cue=contactCues(w).get(b.id);assert.equal(cue.kind,'block');w.time=.025;
+    const d=new MotionDirector();d.observe(w);const p=d.poseFor(b,w.time);assert.equal(p.clip,'guard');assert.equal(b.stun,0);
+    a.receiveHit(1,30,0,0);assert.equal(a.attack,null);assert.equal(cinematicSample(a).clip,'hit');
+    b.receiveHit(999,30,0,0,{move:name,style});b.settleDeath(w);
+    const rest=d.poseFor(b,w.time+.01);assert.equal(rest.corpse,true);assert.deepEqual(d.poseFor(b,20),rest);
+  }
 });

@@ -1,5 +1,22 @@
 import { MOVES } from './fighter.js?v=20261205-boxing-weight';
 import { STYLES } from './styles.js?v=20261205-boxing-weight';
+import { strikeIdentity, contactLevel } from './exchange-motion.js?v=20261205-boxing-weight';
+
+// Match a staged response to its authored source contact using the same move
+// metadata as a real event. Do not inspect a later attack or consume RNG.
+export function studyContact(attacks, styles, response) {
+  for (const a of attacks) {
+    if (a.actor === response.actor) continue;
+    const style = styles[a.actor], profile = STYLES[style];
+    const special = a.finisher ? profile.finisher : a.signature ? profile.signature : null;
+    const windup = special?.timing.windup ?? MOVES[a.name].windup;
+    if (Math.abs(response.at - a.start - windup) < .002) {
+      const strike = { ...a, style };
+      return { strike: strikeIdentity(strike), level: contactLevel(strike) };
+    }
+  }
+  return {};
+}
 
 export const STUDY_DURATION = 14;
 export const STUDY_MARKS = { run: .9, ready: 2.3, jab: 3.4, kick: 4.48, counter: 5.44, hook: 7.23, reaction: 8.27, combo: 9.5 };
@@ -26,13 +43,13 @@ const defenses = [
 const responses = [
   { at: 3.76, actor: 1, kind: 'block' },
   { at: 4.48, actor: 0, kind: 'block', level: 'body' },
-  { at: 5.44, actor: 1, kind: 'head', strike: 'jab' },
+  { at: 5.44, actor: 1, kind: 'head' },
   { at: 5.97, actor: 0, kind: 'head', strong: true },
   { at: 7.23, actor: 1, kind: 'block' },
-  { at: 8.23, actor: 1, kind: 'uppercut', strike: 'uppercut' },
-  { at: 9.15, actor: 1, kind: 'head', strike: 'jab' },
-  { at: 9.5, actor: 1, kind: 'head', strike: 'cross' },
-  { at: 10.2, actor: 1, kind: 'uppercut', strike: 'uppercut', strong: true },
+  { at: 8.23, actor: 1, kind: 'uppercut' },
+  { at: 9.15, actor: 1, kind: 'head' },
+  { at: 9.5, actor: 1, kind: 'head' },
+  { at: 10.2, actor: 1, kind: 'uppercut', strong: true },
 ];
 export function studyPhase(t) { return t < 2 ? 'run' : t < 3.3 ? 'ready' : t < 11 ? 'exchange' : 'reset'; }
 
@@ -72,7 +89,9 @@ export function sampleStudyActor(base, index, t) {
     f.state = event.kind; f.intent = event.kind;
   }
   for (const response of responses) if (response.actor === index && t >= response.at && t < response.at + .16) {
-    f.visualCue = { kind: response.kind, strike: response.strike, age: t - response.at, beat: `study:${response.at}`, strong: Boolean(response.strong), level: response.level };
+    f.visualCue = { ...studyContact(attacks, ['Boxing', 'Taekwondo'], response), kind: response.kind,
+      age: t - response.at, beat: `study:${response.at}`, strong: Boolean(response.strong),
+      ...(response.level ? { level: response.level } : {}) };
     if (response.kind === 'block') { if (f.defense) f.defense.used = true; }
     else { f.stun = .16 - (t - response.at); f.state = 'hit'; f.hitSide = -1; f.attack = null; f.defense = null; }
   }
