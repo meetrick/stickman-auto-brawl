@@ -1,6 +1,6 @@
-import { MOVES } from './fighter.js?v=20261205-discipline-weight';
-import { STYLES } from './styles.js?v=20261205-discipline-weight';
-import { strikeIdentity, contactLevel } from './exchange-motion.js?v=20261205-discipline-weight';
+import { MOVES } from './fighter.js?v=20261205-camera-follow';
+import { STYLES } from './styles.js?v=20261205-camera-follow';
+import { strikeIdentity, contactLevel } from './exchange-motion.js?v=20261205-camera-follow';
 
 // Match a staged response to its authored source contact using the same move
 // metadata as a real event. Do not inspect a later attack or consume RNG.

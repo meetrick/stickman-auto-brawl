@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Match } from '../app.js?v=20261205-discipline-weight';
-import { cinematicSample, sampleRig, rigPose, CINEMATIC_CLIPS } from '../cinematic-rig.js?v=20261205-discipline-weight';
-import { MotionDirector, fighterScale, visualPose } from '../motion-director.js?v=20261205-discipline-weight';
-import { judoHeldPose } from '../grappling-motion.js?v=20261205-discipline-weight';
-import { contactCues, strikeIdentity, alignContact } from '../exchange-motion.js?v=20261205-discipline-weight';
-import { STUDY_PAIRS, sampleDisciplineStudy } from '../discipline-studies.js?v=20261205-discipline-weight';
-import { studyContact } from '../motion-study.js?v=20261205-discipline-weight';
+import { Match } from '../app.js?v=20261205-camera-follow';
+import { cinematicSample, sampleRig, rigPose, CINEMATIC_CLIPS } from '../cinematic-rig.js?v=20261205-camera-follow';
+import { MotionDirector, fighterScale, visualPose } from '../motion-director.js?v=20261205-camera-follow';
+import { judoHeldPose } from '../grappling-motion.js?v=20261205-camera-follow';
+import { contactCues, strikeIdentity, alignContact } from '../exchange-motion.js?v=20261205-camera-follow';
+import { STUDY_PAIRS, sampleDisciplineStudy } from '../discipline-studies.js?v=20261205-camera-follow';
+import { studyContact } from '../motion-study.js?v=20261205-camera-follow';
 const dist = (a,b) => Math.hypot(a[0]-b[0],a[1]-b[1]);
 function scene(style, name, variant=0, facing=1) {
   const w=new Match(12,2,{styles:[style,'Boxing']}),[a,b]=w.fighters;

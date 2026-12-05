@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Match } from '../app.js?v=20261205-discipline-weight';
-import { cinematicSample, rigPose, sampleRig, CINEMATIC_CLIPS } from '../cinematic-rig.js?v=20261205-discipline-weight';
-import { contactCues, alignContact } from '../exchange-motion.js?v=20261205-discipline-weight';
-import { MotionDirector, visualPose, fighterScale } from '../motion-director.js?v=20261205-discipline-weight';
-import { sampleDisciplineStudy, STUDY_PAIRS } from '../discipline-studies.js?v=20261205-discipline-weight';
+import { Match } from '../app.js?v=20261205-camera-follow';
+import { cinematicSample, rigPose, sampleRig, CINEMATIC_CLIPS } from '../cinematic-rig.js?v=20261205-camera-follow';
+import { contactCues, alignContact } from '../exchange-motion.js?v=20261205-camera-follow';
+import { MotionDirector, visualPose, fighterScale } from '../motion-director.js?v=20261205-camera-follow';
+import { sampleDisciplineStudy, STUDY_PAIRS } from '../discipline-studies.js?v=20261205-camera-follow';
 
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 function scene(kind, facing = 1) {

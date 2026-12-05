@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {Match} from '../app.js?v=20261205-discipline-weight';
-import {STYLES,STYLE_NAMES} from '../styles.js?v=20261205-discipline-weight';
-import {computePose} from '../pose.js?v=20261205-discipline-weight';
-import {momentActorId,selectMoment} from '../impact.js?v=20261205-discipline-weight';
-import {momentText,setLanguage} from '../i18n.js?v=20261205-discipline-weight';
+import {Match} from '../app.js?v=20261205-camera-follow';
+import {STYLES,STYLE_NAMES} from '../styles.js?v=20261205-camera-follow';
+import {computePose} from '../pose.js?v=20261205-camera-follow';
+import {momentActorId,selectMoment} from '../impact.js?v=20261205-camera-follow';
+import {momentText,setLanguage} from '../i18n.js?v=20261205-camera-follow';
 
 function setup(style){
  const w=new Match(5,3,{styles:Array(3).fill(style)}),[a,b,c]=w.fighters;

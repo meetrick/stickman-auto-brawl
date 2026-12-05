@@ -1,9 +1,9 @@
-import { SpectatorCamera } from './camera.js?v=20261205-discipline-weight';
-import { clamp } from './random.js?v=20261205-discipline-weight';
-import { barPoint } from './arena.js?v=20261205-discipline-weight';
-import { WEAPONS } from './weapons.js?v=20261205-discipline-weight';
-import { t, eventText } from './i18n.js?v=20261205-discipline-weight';
-import { MotionDirector } from './motion-director.js?v=20261205-discipline-weight';
+import { SpectatorCamera } from './camera.js?v=20261205-camera-follow';
+import { clamp } from './random.js?v=20261205-camera-follow';
+import { barPoint } from './arena.js?v=20261205-camera-follow';
+import { WEAPONS } from './weapons.js?v=20261205-camera-follow';
+import { t, eventText } from './i18n.js?v=20261205-camera-follow';
+import { MotionDirector } from './motion-director.js?v=20261205-camera-follow';
 const INK = '#292b27';
 const restColor = color => {
   const n = Number.parseInt(color.slice(1), 16), paper = [245, 243, 233];

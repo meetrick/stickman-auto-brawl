@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Match } from '../app.js?v=20261205-discipline-weight';
-import { cinematicSample, rigPose } from '../cinematic-rig.js?v=20261205-discipline-weight';
-import { contactCues } from '../exchange-motion.js?v=20261205-discipline-weight';
+import { Match } from '../app.js?v=20261205-camera-follow';
+import { cinematicSample, rigPose } from '../cinematic-rig.js?v=20261205-camera-follow';
+import { contactCues } from '../exchange-motion.js?v=20261205-camera-follow';
 const dist = (a,b) => Math.hypot(a[0]-b[0],a[1]-b[1]);
 function attack(style, name, variant=0) {
   const w=new Match(12,2,{styles:[style,'Boxing']}),[f,target]=w.fighters;
@@ -33,8 +33,8 @@ test('low sweeps buckle the standing victim instead of producing the head-hit si
   assert.ok(Math.abs(p.front.tip[1])<1e-6&&Math.abs(p.back.tip[1])<1e-6);
 });
 
-import { MotionDirector, visualPose } from '../motion-director.js?v=20261205-discipline-weight';
-import { judoTurn } from '../grappling-motion.js?v=20261205-discipline-weight';
+import { MotionDirector, visualPose } from '../motion-director.js?v=20261205-camera-follow';
+import { judoTurn } from '../grappling-motion.js?v=20261205-camera-follow';
 test('a real Judo hold pairs a turning grounded holder with a tucking victim and releases cleanly',()=>{
   const {w,f,target}=attack('Judo','Grab'),director=new MotionDirector();f.readyAt=100;w.rng=()=>.5;
   let holds=0, low=false, turned=false, prior=null, sawRelease=false;

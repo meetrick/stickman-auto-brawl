@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Match } from '../app.js?v=20261205-discipline-weight';
-import { normalizePreferences, savePreferences, loadPreferences } from '../settings.js?v=20261205-discipline-weight';
-import { PERSONALITIES } from '../brain.js?v=20261205-discipline-weight';
-import { t, MESSAGES } from '../i18n.js?v=20261205-discipline-weight';
+import { Match } from '../app.js?v=20261205-camera-follow';
+import { normalizePreferences, savePreferences, loadPreferences } from '../settings.js?v=20261205-camera-follow';
+import { PERSONALITIES } from '../brain.js?v=20261205-camera-follow';
+import { t, MESSAGES } from '../i18n.js?v=20261205-camera-follow';
 
 test('legacy preferences default personalities to Random without losing names or martial arts', () => {
   const p = normalizePreferences({ count: 4, names: ['봄'], styles: ['Taekwondo'] });

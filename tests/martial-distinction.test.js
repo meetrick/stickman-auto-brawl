@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Fighter, MOVES } from '../fighter.js?v=20261205-discipline-weight';
-import { computePose, projectPose } from '../pose.js?v=20261205-discipline-weight';
-import { STYLE_NAMES, STYLES } from '../styles.js?v=20261205-discipline-weight';
-import { seededRandom } from '../random.js?v=20261205-discipline-weight';
+import { Fighter, MOVES } from '../fighter.js?v=20261205-camera-follow';
+import { computePose, projectPose } from '../pose.js?v=20261205-camera-follow';
+import { STYLE_NAMES, STYLES } from '../styles.js?v=20261205-camera-follow';
+import { seededRandom } from '../random.js?v=20261205-camera-follow';
 
 function pose(style, name = STYLES[style].preferred, variant = 0) {
   const f = new Fighter(0, 0, 0, seededRandom(1)); f.style = style;

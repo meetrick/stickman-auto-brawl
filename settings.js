@@ -1,6 +1,6 @@
-import { NAMES } from './fighter.js?v=20261205-discipline-weight';
-import { normalizeStyle } from './styles.js?v=20261205-discipline-weight';
-import { normalizePersonality } from './brain.js?v=20261205-discipline-weight';
+import { NAMES } from './fighter.js?v=20261205-camera-follow';
+import { normalizeStyle } from './styles.js?v=20261205-camera-follow';
+import { normalizePersonality } from './brain.js?v=20261205-camera-follow';
 
 export const SETTINGS_KEY = 'stickman-auto-brawl.preferences.v1';
 export const MIN_FIGHTERS = 2, MAX_FIGHTERS = 24, MAX_NAME_LENGTH = 16;

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Renderer } from '../renderer.js?v=20261205-discipline-weight';
-import { Match } from '../app.js?v=20261205-discipline-weight';
+import { Renderer } from '../renderer.js?v=20261205-camera-follow';
+import { Match } from '../app.js?v=20261205-camera-follow';
 
 test('real renderer tracks Auto on desktop and phone layouts, including explicit reduced-motion Auto', () => {
   const keys = ['matchMedia', 'ResizeObserver', 'devicePixelRatio'];

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {Match} from '../app.js?v=20261205-discipline-weight';
-import {Renderer} from '../renderer.js?v=20261205-discipline-weight';
+import {Match} from '../app.js?v=20261205-camera-follow';
+import {Renderer} from '../renderer.js?v=20261205-camera-follow';
 
 test('settled bodies draw behind living fighters while airborne KO bodies retain depth order',()=>{
   const saved={matchMedia:globalThis.matchMedia,ResizeObserver:globalThis.ResizeObserver};

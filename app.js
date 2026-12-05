@@ -1,13 +1,13 @@
-import { Fighter } from './fighter.js?v=20261205-discipline-weight';
-import { seededRandom } from './random.js?v=20261205-discipline-weight';
-import { resolveDominoes } from './collisions.js?v=20261205-discipline-weight';
-import { HazardManager } from './hazards.js?v=20261205-discipline-weight';
-import { Arena } from './arena.js?v=20261205-discipline-weight';
-import { normalizeCount, normalizeName } from './settings.js?v=20261205-discipline-weight';
-import { normalizeStyle } from './styles.js?v=20261205-discipline-weight';
-import { CrowdNavigation } from './navigation.js?v=20261205-discipline-weight';
-import { normalizePersonality } from './brain.js?v=20261205-discipline-weight';
-import { buildTeams } from './teams.js?v=20261205-discipline-weight';
+import { Fighter } from './fighter.js?v=20261205-camera-follow';
+import { seededRandom } from './random.js?v=20261205-camera-follow';
+import { resolveDominoes } from './collisions.js?v=20261205-camera-follow';
+import { HazardManager } from './hazards.js?v=20261205-camera-follow';
+import { Arena } from './arena.js?v=20261205-camera-follow';
+import { normalizeCount, normalizeName } from './settings.js?v=20261205-camera-follow';
+import { normalizeStyle } from './styles.js?v=20261205-camera-follow';
+import { CrowdNavigation } from './navigation.js?v=20261205-camera-follow';
+import { normalizePersonality } from './brain.js?v=20261205-camera-follow';
+import { buildTeams } from './teams.js?v=20261205-camera-follow';
 
 export const STEP = 1 / 120;
 export class Match {

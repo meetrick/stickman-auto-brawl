@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Match } from '../app.js?v=20261205-discipline-weight';
-import { strikeContains, readyOnLine } from '../combat-line.js?v=20261205-discipline-weight';
-import { alignContact } from '../exchange-motion.js?v=20261205-discipline-weight';
-import { visualPose } from '../motion-director.js?v=20261205-discipline-weight';
+import { Match } from '../app.js?v=20261205-camera-follow';
+import { strikeContains, readyOnLine } from '../combat-line.js?v=20261205-camera-follow';
+import { alignContact } from '../exchange-motion.js?v=20261205-camera-follow';
+import { visualPose } from '../motion-director.js?v=20261205-camera-follow';
 function scene(name='Punch') {
   const w=new Match(12,2,{styles:['Boxing','Taekwondo']}),[f,t]=w.fighters;
   Object.assign(f,{x:500,y:400,cooldown:0,readyAt:100});Object.assign(t,{x:550,y:400,readyAt:100,facing:-1});
