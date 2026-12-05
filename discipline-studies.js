@@ -1,10 +1,24 @@
-import { MOVES } from './fighter.js?v=20261202-contextual-ko';
-import { STYLES } from './styles.js?v=20261202-contextual-ko';
-import { sampleStudyActor, STUDY_DURATION, STUDY_MARKS, studyPhase } from './motion-study.js?v=20261202-contextual-ko';
+import { MOVES } from './fighter.js?v=20261205-boxing-weight';
+import { STYLES } from './styles.js?v=20261205-boxing-weight';
+import { sampleStudyActor, STUDY_DURATION, STUDY_MARKS, studyPhase } from './motion-study.js?v=20261205-boxing-weight';
 
 // These are explicitly staged studies, never alternate rules for a live match.
 export const STUDY_PAIRS = {
   classic: { styles: ['Boxing', 'Taekwondo'], duration: STUDY_DURATION, marks: STUDY_MARKS },
+  boxing: { styles: ['Boxing', 'Boxing'], duration: 7, gap: 29,
+    marks: { boxingChain: 2.18, boxingHook: 2.98, boxingCounter: 4.58 },
+    attacks: [{ start: 1.6, actor: 0, name: 'Punch' },
+      { start: 2.08, actor: 0, name: 'Punch', variant: 1, chain: 2 },
+      { start: 2.75, actor: 0, name: 'Punch', signature: true, chain: 3 },
+      { start: 4.1, actor: 1, name: 'Punch', variant: 1 },
+      { start: 4.48, actor: 0, name: 'Punch', variant: 1, counter: true }],
+    defenses: [{ start: 1.62, actor: 1, kind: 'guard' },
+      { start: 4.12, actor: 0, kind: 'dodge' }],
+    responses: [{ at: 1.7, actor: 1, kind: 'block' },
+      { at: 2.18, actor: 1, kind: 'head', strike: 'cross' },
+      { at: 2.98, actor: 1, kind: 'head', strike: 'hook', strong: true },
+      { at: 4.58, actor: 1, kind: 'head', strike: 'cross' }],
+  },
   ninja: { styles: ['Ninja', 'Kickboxing'], duration: 6, gap: 38,
     marks: { palm: 1.3, sweep: 2.18, slip: 3.1, rush: 3.66 },
     attacks: [{ start: 1.2, actor: 0, name: 'Punch' }, { start: 2, actor: 0, name: 'Kick' },
@@ -66,7 +80,7 @@ export function sampleDisciplineStudy(bases, key, time) {
   for (const event of config.responses) {
     const f = fighters[event.actor], age = t - event.at;
     if (age < 0 || age >= .16) continue;
-    f.visualCue = { kind: event.kind, level: event.level, age, strong: Boolean(event.strong), beat: `${key}:${event.at}` };
+    f.visualCue = { kind: event.kind, level: event.level, strike: event.strike, age, strong: Boolean(event.strong), beat: `${key}:${event.at}` };
     if (event.kind === 'block') { if (f.defense) f.defense.used = true; }
     else { f.stun = .16 - age; f.hitSide = -1; f.state = 'hit'; f.attack = null; f.defense = null; }
   }

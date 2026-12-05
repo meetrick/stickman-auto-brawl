@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Match } from '../app.js?v=20261202-contextual-ko';
-import { cinematicSample, rigPose } from '../cinematic-rig.js?v=20261202-contextual-ko';
+import { Match } from '../app.js?v=20261205-boxing-weight';
+import { cinematicSample, rigPose } from '../cinematic-rig.js?v=20261205-boxing-weight';
 const distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 function attack(style, name, variant = 0) {
   const [f, target] = new Match(12, 2, { styles: [style, style] }).fighters;
@@ -14,7 +14,8 @@ test('boxing coils before a late acceleration and reaches extension at actual co
     const load = at(f, f.attack.contactAt * .75), hit = at(f, f.attack.contactAt);
     assert.ok(distance(load.pose.shoulder, load.pose[hand].tip) < 34);
     assert.ok(distance(hit.pose.shoulder, hit.pose[hand].tip) > 45);
-    assert.ok(hit.pose.hip[0] > load.pose.hip[0] + 10);
+    // The pelvis now begins driving before the late hand acceleration.
+    assert.ok(hit.pose.hip[0] > load.pose.hip[0] + 4);
     assert.ok(load.rig[3] < 0 && hit.rig[3] > .6);
     assert.equal(hit.contact, f.getMove('Punch').windup);
     assert.deepEqual(hit.contacts, [true, true]); assert.equal(f.z, 0);
@@ -32,8 +33,8 @@ test('taekwondo kicks rechamber after extension while retaining a grounded suppo
 });
 
 // Real contacts, not staged poses, choose the live victim's response.
-import { contactCues } from '../exchange-motion.js?v=20261202-contextual-ko';
-import { MotionDirector } from '../motion-director.js?v=20261202-contextual-ko';
+import { contactCues } from '../exchange-motion.js?v=20261205-boxing-weight';
+import { MotionDirector } from '../motion-director.js?v=20261205-boxing-weight';
 function contact(style, name, guard = false) {
   const w = new Match(12, 2, { styles: [style, 'Boxing'] }), [a, f] = w.fighters;
   Object.assign(a, { x: 500, y: 400 }); Object.assign(f, { x: 550, y: 400, facing: -1 });
@@ -98,9 +99,9 @@ test('observing and rendering real team exchanges cannot change attacks, RNG, KO
   assert.deepEqual(a.teamStandings, b.teamStandings); assert.deepEqual(a.eliminations, b.eliminations); assert.equal(a.rng(), b.rng());
 });
 
-import { alignContact } from '../exchange-motion.js?v=20261202-contextual-ko';
-import { visualPose, fighterScale } from '../motion-director.js?v=20261202-contextual-ko';
-import { sampleStudyActor } from '../motion-study.js?v=20261202-contextual-ko';
+import { alignContact } from '../exchange-motion.js?v=20261205-boxing-weight';
+import { visualPose, fighterScale } from '../motion-director.js?v=20261205-boxing-weight';
+import { sampleStudyActor } from '../motion-study.js?v=20261205-boxing-weight';
 test('near punches meet the opponent instead of passing through their head, without moving support feet', () => {
   const w = new Match(12, 2, { styles: ['Boxing', 'Taekwondo'] }), [f, target] = w.fighters;
   Object.assign(f, { x: 500, y: 400, cooldown: 0 }); Object.assign(target, { x: 555, y: 400, facing: -1 });

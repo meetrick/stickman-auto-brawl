@@ -1,13 +1,13 @@
-import { captureDefeat } from './defeat-pose.js?v=20261202-contextual-ko';
-import { approachGoal } from './navigation.js?v=20261202-contextual-ko';
-import { captureLine, strikeContains, readyOnLine, approachSide } from './combat-line.js?v=20261202-contextual-ko';
-import { clamp, range } from './random.js?v=20261202-contextual-ko';
-import { WEAPONS } from './weapons.js?v=20261202-contextual-ko';
-import { STYLE_NAMES, styleProfile } from './styles.js?v=20261202-contextual-ko';
-import { beginDefense, updateDefense, reactToThreat, defenseContact } from './defense.js?v=20261202-contextual-ko';
-import { PERSONALITIES, chooseOpponent, retreatGoal, planBehavior } from './brain.js?v=20261202-contextual-ko';
-export { PERSONALITIES } from './brain.js?v=20261202-contextual-ko';
-import { areEnemies } from './teams.js?v=20261202-contextual-ko';
+import { captureDefeat } from './defeat-pose.js?v=20261205-boxing-weight';
+import { approachGoal } from './navigation.js?v=20261205-boxing-weight';
+import { captureLine, strikeContains, readyOnLine, approachSide } from './combat-line.js?v=20261205-boxing-weight';
+import { clamp, range } from './random.js?v=20261205-boxing-weight';
+import { WEAPONS } from './weapons.js?v=20261205-boxing-weight';
+import { STYLE_NAMES, styleProfile } from './styles.js?v=20261205-boxing-weight';
+import { beginDefense, updateDefense, reactToThreat, defenseContact } from './defense.js?v=20261205-boxing-weight';
+import { PERSONALITIES, chooseOpponent, retreatGoal, planBehavior } from './brain.js?v=20261205-boxing-weight';
+export { PERSONALITIES } from './brain.js?v=20261205-boxing-weight';
+import { areEnemies } from './teams.js?v=20261205-boxing-weight';
 
 export const MOVES = Object.freeze({
   Punch: { damage: 6, knockback: 65, lift: 0, reach: 65, engage: 70, windup: .10, activeEnd: .17, duration: .28 },

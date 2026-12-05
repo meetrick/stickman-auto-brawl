@@ -1,4 +1,4 @@
-import { Match } from './app.js?v=20261202-contextual-ko';
+import { Match } from './app.js?v=20261205-boxing-weight';
 export const normalizeBoutLayout = value => value === 'diagonal' ? 'diagonal' : 'level';
 export function createBout(styles = ['Boxing', 'Taekwondo'], layout = 'level', seed = 12) {
   const match = new Match(seed, 2, { styles, personalities: ['Aggressive', 'Aggressive'], names: styles.map(style => style.toUpperCase()) });

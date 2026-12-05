@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Match, STEP } from '../app.js?v=20261202-contextual-ko';
+import { Match, STEP } from '../app.js?v=20261205-boxing-weight';
 
 function pair() {
   const w = new Match(5, 2, { terrain: false }), [a, b] = w.fighters;

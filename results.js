@@ -1,5 +1,5 @@
-import { escapeHTML } from './settings.js?v=20261202-contextual-ko';
-import { t } from './i18n.js?v=20261202-contextual-ko';
+import { escapeHTML } from './settings.js?v=20261205-boxing-weight';
+import { t } from './i18n.js?v=20261205-boxing-weight';
 
 export function rankLabel(entry) {
   return entry.rank == null ? '—' : t(entry.tied ? 'tiedPlace' : 'place', { rank: entry.rank });

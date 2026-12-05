@@ -1,10 +1,15 @@
-import { floorProjection, strikeContains } from './combat-line.js?v=20261202-contextual-ko';
+import { floorProjection, strikeContains } from './combat-line.js?v=20261205-boxing-weight';
 // Renderer-only responses to recorded contacts. No anticipation of RNG outcomes.
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 const shape = (base, changes) => Object.assign([...base], changes);
-const impact = age => age < .025 ? .45 + .55 * Math.sin(clamp(age / .025, 0, 1) * Math.PI / 2)
+const impact = age => age < 0 ? 0 : age < .025 ? .45 + .55 * Math.sin(clamp(age / .025, 0, 1) * Math.PI / 2)
   : Math.max(0, 1 - (age - .025) / .155) ** 1.5;
+export const boxingStrike = attack => attack?.style !== 'Boxing' ? undefined
+  : attack.name === 'Uppercut' ? 'uppercut' : attack.name !== 'Punch' ? undefined
+    : attack.signature ? 'hook' : attack.variant === 1 ? 'cross' : 'jab';
+const BOXING_RECOIL = { jab: [.82, .7, 4, 3], cross: [.96, .94, 6, 5],
+  hook: [1.12, 1.18, 8, 7], uppercut: [.38, 1.22, 5, -2] };
 export const contactLevel = attack => attack?.name === 'Dash' ? 'body' : attack?.name === 'Kick'
   ? attack.style === 'Ninja' ? 'low' : attack.style === 'Kickboxing' || attack.style === 'Taekwondo' && !attack.signature && attack.variant !== 1 ? 'body' : 'head'
     : attack?.name === 'Punch' && attack.style === 'Ninja' ? 'body' : 'head';
@@ -18,7 +23,8 @@ export function contactCues(world) {
       variant: e.variant });
     const kind = e.type === 'hit' ? e.blocked ? 'block' : e.move === 'Uppercut' ? 'uppercut'
       : level === 'body' ? 'body' : level === 'low' ? 'low' : 'head' : e.type;
-    cues.set(e.fighter, { kind, level, age, beat: `${e.time}:${e.type}:${e.source}`, strong: Boolean(e.crit || e.signature) });
+    const strike = boxingStrike({ name: e.move, style: e.style, signature: e.signature, variant: e.variant });
+    cues.set(e.fighter, { kind, level, strike, age, beat: `${e.time}:${e.type}:${e.source}`, strong: Boolean(e.crit || e.signature) });
   }
   return cues;
 }
@@ -35,6 +41,18 @@ export function hitRig(f, ready, cue) {
   r[5] += strength * (body ? .3 : -.3); r[6] -= strength * .4;
   r[7] += strength * .2; r[8] -= strength * (body ? .25 : .5);
   if (low) { r[0] = side * 2 * strength; r[1] = ready[1] + 13 * strength; r[2] = side * .12 * strength; r[3] = -side * .25 * strength; r[4] = side * .1 * strength; }
+  if (cue?.strike && !body && !low) {
+    const profile = BOXING_RECOIL[cue.strike];
+    if (profile) {
+      const power = cue.strong ? 1.12 : 1;
+      const chest = impact(age - .008) * power, hips = impact(age - .016) * power;
+      r[0] = ready[0] + side * profile[2] * hips;
+      r[1] = ready[1] + profile[3] * hips;
+      r[2] = side * .25 * hips;
+      r[3] = side * profile[0] * chest;
+      r[4] = side * profile[1] * strength;
+    }
+  }
   return { rig: r, contacts: [true, true], clip: 'hit', beat: cue?.beat, reaction: cue?.kind || 'head' };
 }
 
@@ -78,8 +96,8 @@ export function defenseRig(f, ready, cue) {
   return { rig: r, contacts: [!(lowCheck && smooth > .35), true], clip: d.kind, beat: cue?.kind === 'block' ? cue.beat : undefined };
 }
 
-export function reachLimb(root, tip, originalJoint, length) {
-  const dx = tip[0] - root[0], dy = tip[1] - root[1], distance = clamp(Math.hypot(dx, dy), .01, length * 2 - .001);
+export function reachLimb(root, tip, originalJoint, length, maxReach = length * 2 - .001) {
+  const dx = tip[0] - root[0], dy = tip[1] - root[1], distance = clamp(Math.hypot(dx, dy), .01, Math.min(maxReach, length * 2 - .001));
   const angle = Math.atan2(dy, dx), bend = Math.acos(distance / (2 * length));
   const candidates = [-1, 1].map(sign => [root[0] + Math.cos(angle + sign * bend) * length, root[1] + Math.sin(angle + sign * bend) * length]);
   const near = p => Math.hypot(p[0] - originalJoint[0], p[1] - originalJoint[1]);
@@ -92,8 +110,8 @@ export function alignContact(f, p, target, targetPose, scale, targetScale) {
   const a = f.attack;
   if (!a || !['Punch', 'Uppercut', 'Kick'].includes(a.name) || !target?.alive || target.z > 1
     || (!a.line && Math.abs(target.y - f.y) > 36) || f.z > 1) return p;
-  if (a.line && (a.resolved && !a.contactPoint || !a.contactPoint && (!strikeContains(f, target)
-    || target.defense?.kind === 'dodge' && target.defense.elapsed <= .16))) return p;
+  if (target.defense?.kind === 'dodge' && target.defense.elapsed <= .16) return p;
+  if (a.line && !a.contactPoint && (a.resolved || !strikeContains(f, target))) return p;
   const floor = a.line ? floorProjection(f, a.contactPoint || target) : target;
   const contact = a.contactAt;
   if (!(contact > 0)) return p;
@@ -112,5 +130,7 @@ export function alignContact(f, p, target, targetPose, scale, targetScale) {
     (floor.y - (a.contactPoint?.z ?? target.z) + aim[1] * targetScale - f.y + f.z) / scale];
   const limb = a.name === 'Kick' ? 'front' : a.name === 'Punch' && a.variant === 1 ? 'off' : 'main';
   const root = limb === 'front' ? p.hip : p.shoulder, length = limb === 'front' ? 29 : 23;
-  return { ...p, [limb]: reachLimb(root, mix(p[limb].tip, goal, weight), p[limb].joint, length) };
+  // A curved hook must not become a straight jab when the opponent is distant.
+  const hook = f.style === 'Boxing' && a.name === 'Punch' && a.signature;
+  return { ...p, [limb]: reachLimb(root, mix(p[limb].tip, goal, weight), p[limb].joint, length, hook ? 39 : undefined) };
 }

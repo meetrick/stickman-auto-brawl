@@ -1,4 +1,4 @@
-import { reachLimb } from './exchange-motion.js?v=20261202-contextual-ko';
+import { reachLimb } from './exchange-motion.js?v=20261205-boxing-weight';
 const clamp = x => Math.max(0, Math.min(1, x));
 const smooth = x => { const t = clamp(x); return t * t * (3 - 2 * t); };
 const rotate = (point, pivot, angle) => {

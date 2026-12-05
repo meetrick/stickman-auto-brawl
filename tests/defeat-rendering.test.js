@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {Match} from '../app.js?v=20261202-contextual-ko';
-import {Renderer} from '../renderer.js?v=20261202-contextual-ko';
+import {Match} from '../app.js?v=20261205-boxing-weight';
+import {Renderer} from '../renderer.js?v=20261205-boxing-weight';
 
 test('settled bodies draw behind living fighters while airborne KO bodies retain depth order',()=>{
   const saved={matchMedia:globalThis.matchMedia,ResizeObserver:globalThis.ResizeObserver};
