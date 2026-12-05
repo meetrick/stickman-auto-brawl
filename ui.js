@@ -29,7 +29,7 @@ export function boot() {
   function updateCameraLabel() {
     text($('#camera'), t(renderer.overview ? 'autoCameraButton' : 'overview'));
     $('#camera').setAttribute('aria-pressed', String(renderer.overview));
-    text($('#mode'), t(match.showcase ? 'demoMode' : mobile.matches && !renderer.overview ? 'autoCamera' : 'courtyard'));
+    text($('#mode'), t(match.showcase ? 'demoMode' : !renderer.overview ? 'autoCamera' : 'courtyard'));
   }
   function renderRoster() {
     $('#roster').innerHTML = match.fighters.map(f => `<article class="fighter-card" data-id="${f.id}"><span class="swatch" style="--fighter:${f.color}">${String(f.id + 1).padStart(2, '0')}</span><div class="fighter-info"><strong>${escapeHTML(f.name)}</strong><span><span class="traits"></span><em class="loadout"></em></span><div class="hp-track"><i style="background:${f.color}"></i></div></div><div class="fighter-numbers"><b><span class="hp"></span><small> / ${f.maxHp}</small></b><span class="stats"></span></div></article>`).join('');

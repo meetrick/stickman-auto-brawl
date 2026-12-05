@@ -15,7 +15,6 @@ export class Renderer {
     this.camera = new SpectatorCamera(); this.overview = false; this.dirty = true;
     this.nameLabels = new Map();
     this.motion = new MotionDirector();
-    this.mobile = matchMedia('(max-width: 800px), (max-width: 950px) and (max-height: 500px) and (orientation: landscape)');
     this.reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
     this.overview = this.reducedMotion.matches;
     this.rect = canvas.getBoundingClientRect();
@@ -293,7 +292,7 @@ export class Renderer {
     if (!rect.width || !rect.height) return;
     const w = Math.round(rect.width * dpr), h = Math.round(rect.height * dpr);
     if (this.canvas.width !== w || this.canvas.height !== h) { this.canvas.width = w; this.canvas.height = h; }
-    const view = this.camera.frame(world, rect.width, rect.height, this.mobile.matches && !this.overview, this.reducedMotion.matches);
+    const view = this.camera.frame(world, rect.width, rect.height, !this.overview, this.reducedMotion.matches);
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
     c.fillStyle = '#eae6d7'; c.fillRect(0, 0, rect.width, rect.height);
     const shake = world.finished ? { x: 0, y: 0 } : feedback?.offset(this.reducedMotion.matches) || { x: 0, y: 0 };

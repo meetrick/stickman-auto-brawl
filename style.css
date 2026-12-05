@@ -41,7 +41,7 @@ h1 em { color: var(--green); }
 .canvas-wrap { position: relative; overflow: hidden; background: #eae6d7; border-block: 1px solid var(--line); }
 canvas { display: block; width: 100%; aspect-ratio: 1200 / 680; }
 .arena-label { position: absolute; left: 14px; top: 17px; font-size: 9px; letter-spacing: 1px; color: #717960; pointer-events: none; }
-.camera-button { display: none; position: absolute; top: 8px; right: 8px; background: #f5f3e9df; border-color: #bfc7b4; border-radius: 22px; font-size: 11px; min-height: 44px; }
+.camera-button { display: block; position: absolute; top: 8px; right: 8px; background: #f5f3e9df; border-color: #bfc7b4; border-radius: 22px; font-size: 11px; min-height: 44px; }
 .camera-button[aria-pressed="true"] { background: var(--green); color: white; border-color: var(--green); }
 .watch-hint { position: absolute; bottom: 10px; left: 14px; font-size: 8px; letter-spacing: 1px; color: #787e6e; pointer-events: none; margin: 0; }
 .result { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; background: #f5f3e9ba; padding: 22px; text-align: center; pointer-events: none; }
