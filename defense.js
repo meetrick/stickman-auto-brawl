@@ -1,6 +1,6 @@
-import { range } from './random.js?v=20261205-discipline-weight';
-import { areEnemies } from './teams.js?v=20261205-discipline-weight';
-import { strikeContains } from './combat-line.js?v=20261205-discipline-weight';
+import { range } from './random.js?v=20261205-camera-follow';
+import { areEnemies } from './teams.js?v=20261205-camera-follow';
+import { strikeContains } from './combat-line.js?v=20261205-camera-follow';
 
 export const DEFENSE_PROFILES = {
   Ninja: { reaction: .46, guard: .15, speed: 300 },

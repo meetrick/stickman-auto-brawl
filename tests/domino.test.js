@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Match } from '../app.js?v=20261205-discipline-weight';
-import { resolveDominoes, sweptBodies } from '../collisions.js?v=20261205-discipline-weight';
+import { Match } from '../app.js?v=20261205-camera-follow';
+import { resolveDominoes, sweptBodies } from '../collisions.js?v=20261205-camera-follow';
 
 function scene() {
   const w = new Match(1, 3);

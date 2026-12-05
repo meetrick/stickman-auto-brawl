@@ -1,13 +1,13 @@
-import { captureDefeat } from './defeat-pose.js?v=20261205-discipline-weight';
-import { approachGoal } from './navigation.js?v=20261205-discipline-weight';
-import { captureLine, strikeContains, readyOnLine, approachSide } from './combat-line.js?v=20261205-discipline-weight';
-import { clamp, range } from './random.js?v=20261205-discipline-weight';
-import { WEAPONS } from './weapons.js?v=20261205-discipline-weight';
-import { STYLE_NAMES, styleProfile } from './styles.js?v=20261205-discipline-weight';
-import { beginDefense, updateDefense, reactToThreat, defenseContact } from './defense.js?v=20261205-discipline-weight';
-import { PERSONALITIES, chooseOpponent, retreatGoal, planBehavior } from './brain.js?v=20261205-discipline-weight';
-export { PERSONALITIES } from './brain.js?v=20261205-discipline-weight';
-import { areEnemies } from './teams.js?v=20261205-discipline-weight';
+import { captureDefeat } from './defeat-pose.js?v=20261205-camera-follow';
+import { approachGoal } from './navigation.js?v=20261205-camera-follow';
+import { captureLine, strikeContains, readyOnLine, approachSide } from './combat-line.js?v=20261205-camera-follow';
+import { clamp, range } from './random.js?v=20261205-camera-follow';
+import { WEAPONS } from './weapons.js?v=20261205-camera-follow';
+import { STYLE_NAMES, styleProfile } from './styles.js?v=20261205-camera-follow';
+import { beginDefense, updateDefense, reactToThreat, defenseContact } from './defense.js?v=20261205-camera-follow';
+import { PERSONALITIES, chooseOpponent, retreatGoal, planBehavior } from './brain.js?v=20261205-camera-follow';
+export { PERSONALITIES } from './brain.js?v=20261205-camera-follow';
+import { areEnemies } from './teams.js?v=20261205-camera-follow';
 
 export const MOVES = Object.freeze({
   Punch: { damage: 6, knockback: 65, lift: 0, reach: 65, engage: 70, windup: .10, activeEnd: .17, duration: .28 },

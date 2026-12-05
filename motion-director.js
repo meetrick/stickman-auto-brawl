@@ -1,7 +1,7 @@
-import { contactCues, contactLevel, alignContact } from './exchange-motion.js?v=20261205-discipline-weight';
-import { cinematicSample, rigPose, contactLeg } from './cinematic-rig.js?v=20261205-discipline-weight';
-import { computePose, projectPose, attackTurn } from './pose.js?v=20261205-discipline-weight';
-import { judoTurn, judoHeldPose, alignJudoGrip } from './grappling-motion.js?v=20261205-discipline-weight';
+import { contactCues, contactLevel, alignContact } from './exchange-motion.js?v=20261205-camera-follow';
+import { cinematicSample, rigPose, contactLeg } from './cinematic-rig.js?v=20261205-camera-follow';
+import { computePose, projectPose, attackTurn } from './pose.js?v=20261205-camera-follow';
+import { judoTurn, judoHeldPose, alignJudoGrip } from './grappling-motion.js?v=20261205-camera-follow';
 
 export const fighterScale = f => .83 + (f.y - 245) / 335 * .23;
 const projectRig = (f, rig, contacts) => {

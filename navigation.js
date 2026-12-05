@@ -1,7 +1,7 @@
-import { clamp } from './random.js?v=20261205-discipline-weight';
-import { styleProfile } from './styles.js?v=20261205-discipline-weight';
-import { approachSide, readyOnLine } from './combat-line.js?v=20261205-discipline-weight';
-import { areEnemies } from './teams.js?v=20261205-discipline-weight';
+import { clamp } from './random.js?v=20261205-camera-follow';
+import { styleProfile } from './styles.js?v=20261205-camera-follow';
+import { approachSide, readyOnLine } from './combat-line.js?v=20261205-camera-follow';
+import { areEnemies } from './teams.js?v=20261205-camera-follow';
 
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 export function approachRadius(f) {

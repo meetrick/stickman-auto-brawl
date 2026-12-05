@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Match } from '../app.js?v=20261205-discipline-weight';
-import { Fighter } from '../fighter.js?v=20261205-discipline-weight';
-import { seededRandom } from '../random.js?v=20261205-discipline-weight';
-import { WEAPONS } from '../weapons.js?v=20261205-discipline-weight';
+import { Match } from '../app.js?v=20261205-camera-follow';
+import { Fighter } from '../fighter.js?v=20261205-camera-follow';
+import { seededRandom } from '../random.js?v=20261205-camera-follow';
+import { WEAPONS } from '../weapons.js?v=20261205-camera-follow';
 
 test('all fighters spawn unarmed across seeds', () => {
   const types = new Set();

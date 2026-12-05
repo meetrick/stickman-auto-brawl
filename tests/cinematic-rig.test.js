@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Match } from '../app.js?v=20261205-discipline-weight';
-import { cinematicSample, rigPose, READY_RIGS } from '../cinematic-rig.js?v=20261205-discipline-weight';
-import { STYLES } from '../styles.js?v=20261205-discipline-weight';
+import { Match } from '../app.js?v=20261205-camera-follow';
+import { cinematicSample, rigPose, READY_RIGS } from '../cinematic-rig.js?v=20261205-camera-follow';
+import { STYLES } from '../styles.js?v=20261205-camera-follow';
 const length = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 
 test('authored rigs preserve separate spine segments and all limb lengths through a complete run', () => {

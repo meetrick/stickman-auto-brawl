@@ -1,4 +1,4 @@
-import { seededRandom, range, clamp } from './random.js?v=20261205-discipline-weight';
+import { seededRandom, range, clamp } from './random.js?v=20261205-camera-follow';
 
 export const WALL_TYPES = ['stone', 'spring', 'crate'];
 export function barPoint(bar, time, offset) {
